@@ -185,6 +185,9 @@ export default function MealPlanTab() {
   const [editLogCheat, setEditLogCheat] = useState(false);
   const [editLogNotes, setEditLogNotes] = useState('');
 
+  // Copy to today confirmation
+  const [copyFromDate, setCopyFromDate] = useState<string | null>(null);
+
   // Body stats and fasting for TDEE/deficit calculations
   const [bodyStats, setBodyStats] = useState<{
     age: number;
@@ -272,6 +275,24 @@ export default function MealPlanTab() {
 
     saveMealLog({ ...mealLog, [dateStr]: entry });
   }, [plan, mealLog, saveMealLog]);
+
+  // Copy meals from a past date to today
+  const copyMealsToToday = useCallback((fromDate: string) => {
+    const sourceEntry = mealLog[fromDate];
+    if (!sourceEntry) return;
+
+    const today = getTodayStr();
+    const newEntry: MealLogEntry = {
+      date: today,
+      meals: sourceEntry.meals,
+      totalKcal: sourceEntry.totalKcal,
+      isCheatDay: sourceEntry.isCheatDay,
+      notes: sourceEntry.notes ? `(copied from ${new Date(fromDate + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}) ${sourceEntry.notes}` : undefined,
+    };
+
+    saveMealLog({ ...mealLog, [today]: newEntry });
+    setCopyFromDate(null);
+  }, [mealLog, saveMealLog]);
 
   // Calculate TDEE from body stats (Mifflin-St Jeor formula)
   const calculateTDEE = useCallback(() => {
@@ -1090,6 +1111,23 @@ export default function MealPlanTab() {
                               }}>
                                 {entry?.totalKcal ?? 0} kcal
                               </div>
+                              {date !== today && (
+                                <button
+                                  onClick={() => setCopyFromDate(date)}
+                                  title="Copy to today"
+                                  style={{
+                                    padding: '4px 8px',
+                                    fontSize: 10,
+                                    background: 'transparent',
+                                    color: 'var(--ng-cyan)',
+                                    border: '1px solid var(--ng-cyan)',
+                                    borderRadius: 4,
+                                    cursor: 'pointer',
+                                  }}
+                                >
+                                  📋
+                                </button>
+                              )}
                               <button
                                 onClick={() => startEditLog(date)}
                                 style={{
@@ -2090,6 +2128,82 @@ export default function MealPlanTab() {
         ↺ RESET TO DEFAULT PLAN
       </button>
         </>
+      )}
+
+      {/* Copy to Today Confirmation Modal */}
+      {copyFromDate && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0,0,0,0.8)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000,
+          padding: 20,
+        }}>
+          <div style={{
+            background: 'var(--ng-surface)',
+            border: '1px solid var(--ng-cyan)',
+            borderRadius: 12,
+            padding: 20,
+            maxWidth: 320,
+            width: '100%',
+          }}>
+            <div className="font-orbitron" style={{ fontSize: 12, color: 'var(--ng-cyan)', marginBottom: 12 }}>
+              📋 COPY TO TODAY
+            </div>
+            <div className="font-mono" style={{ fontSize: 11, color: 'var(--ng-text)', marginBottom: 16 }}>
+              Copy meals from <span style={{ color: 'var(--ng-amber)' }}>
+                {new Date(copyFromDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+              </span> to today?
+            </div>
+            <div className="font-mono" style={{ fontSize: 10, color: 'var(--ng-muted)', marginBottom: 16 }}>
+              {mealLog[copyFromDate]?.totalKcal ?? 0} kcal {mealLog[copyFromDate]?.isCheatDay && '🍔'}
+              {mealLog[copyFromDate]?.notes && ` • ${mealLog[copyFromDate]?.notes}`}
+            </div>
+            {mealLog[today] && (
+              <div className="font-mono" style={{ fontSize: 9, color: 'var(--ng-amber)', marginBottom: 12, padding: 8, background: 'rgba(255,184,0,0.1)', borderRadius: 6 }}>
+                ⚠️ This will replace today&apos;s existing log ({mealLog[today]?.totalKcal} kcal)
+              </div>
+            )}
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button
+                onClick={() => copyMealsToToday(copyFromDate)}
+                className="font-orbitron"
+                style={{
+                  flex: 1,
+                  padding: '12px',
+                  fontSize: 10,
+                  background: 'var(--ng-cyan)',
+                  color: '#000',
+                  border: 'none',
+                  borderRadius: 6,
+                  cursor: 'pointer',
+                }}
+              >
+                YES, COPY
+              </button>
+              <button
+                onClick={() => setCopyFromDate(null)}
+                style={{
+                  padding: '12px 16px',
+                  fontSize: 10,
+                  background: 'transparent',
+                  color: 'var(--ng-muted)',
+                  border: '1px solid var(--ng-border)',
+                  borderRadius: 6,
+                  cursor: 'pointer',
+                }}
+              >
+                CANCEL
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
