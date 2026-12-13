@@ -173,6 +173,7 @@ export default function MealPlanTab() {
   const [logNotes, setLogNotes] = useState('');
   const [showLogPrompt, setShowLogPrompt] = useState(false);
   const [logPromptNote, setLogPromptNote] = useState('');
+  const [logDate, setLogDate] = useState(() => getTodayStr());
 
   // Habits data for log view
   const [habits, setHabits] = useState<{ id: string; name: string; icon: string }[]>([]);
@@ -236,23 +237,24 @@ export default function MealPlanTab() {
     saveNow(); // Trigger cloud sync
   }, [saveNow]);
 
-  // Log today's meals from plan (only checked meals)
-  const logTodayMeals = useCallback((isCheatDay: boolean = false, notes: string = '', checkedMeals?: Record<string, boolean>) => {
-    const today = getTodayStr();
-    const dow = new Date().getDay();
+  // Log meals from plan for a given date (only checked meals)
+  const logMealsForDate = useCallback((dateStr: string, isCheatDay: boolean = false, notes: string = '', checkedMeals?: Record<string, boolean>) => {
+    // Parse the date to get day of week
+    const dateObj = new Date(dateStr + 'T12:00:00'); // noon to avoid timezone issues
+    const dow = dateObj.getDay();
     const dayMap: Record<number, number> = { 1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 0: 6 };
-    const todayIdx = dayMap[dow];
-    const todayMeals = plan.days[todayIdx];
+    const dayIdx = dayMap[dow];
+    const dayMeals = plan.days[dayIdx];
 
     // If checkedMeals provided, only include checked ones
     const meals = {
       breakfast: (checkedMeals?.breakfast !== false && (!checkedMeals || checkedMeals.breakfast))
-        ? todayMeals.breakfast.map(m => ({ name: m.name, kcal: m.kcal })) : [],
+        ? dayMeals.breakfast.map(m => ({ name: m.name, kcal: m.kcal })) : [],
       lunch: (checkedMeals?.lunch !== false && (!checkedMeals || checkedMeals.lunch))
-        ? todayMeals.lunch.map(m => ({ name: m.name, kcal: m.kcal })) : [],
+        ? dayMeals.lunch.map(m => ({ name: m.name, kcal: m.kcal })) : [],
       dinner: (checkedMeals?.dinner !== false && (!checkedMeals || checkedMeals.dinner))
-        ? todayMeals.dinner.map(m => ({ name: m.name, kcal: m.kcal })) : [],
-      snack: todayMeals.snack.map(m => ({ name: m.name, kcal: m.kcal })), // Always include snacks
+        ? dayMeals.dinner.map(m => ({ name: m.name, kcal: m.kcal })) : [],
+      snack: dayMeals.snack.map(m => ({ name: m.name, kcal: m.kcal })), // Always include snacks
     };
 
     const totalKcal = meals.breakfast.reduce((s, m) => s + m.kcal, 0) +
@@ -261,14 +263,14 @@ export default function MealPlanTab() {
                       meals.snack.reduce((s, m) => s + m.kcal, 0);
 
     const entry: MealLogEntry = {
-      date: today,
+      date: dateStr,
       meals,
       totalKcal,
       isCheatDay,
       notes: notes || undefined,
     };
 
-    saveMealLog({ ...mealLog, [today]: entry });
+    saveMealLog({ ...mealLog, [dateStr]: entry });
   }, [plan, mealLog, saveMealLog]);
 
   // Calculate TDEE from body stats (Mifflin-St Jeor formula)
@@ -731,7 +733,7 @@ export default function MealPlanTab() {
               />
               <div style={{ display: 'flex', gap: 8 }}>
                 <button
-                  onClick={() => { logTodayMeals(false, logNotes); setLogNotes(''); }}
+                  onClick={() => { logMealsForDate(getTodayStr(), false, logNotes); setLogNotes(''); }}
                   className="font-orbitron"
                   style={{
                     flex: 1,
@@ -748,7 +750,7 @@ export default function MealPlanTab() {
                   LOG AS PLANNED
                 </button>
                 <button
-                  onClick={() => { logTodayMeals(true, logNotes); setLogNotes(''); }}
+                  onClick={() => { logMealsForDate(getTodayStr(), true, logNotes); setLogNotes(''); }}
                   className="font-orbitron"
                   style={{
                     padding: '10px 16px',
@@ -1373,7 +1375,17 @@ export default function MealPlanTab() {
             ) : (
               <div style={{ marginTop: 12, background: 'var(--ng-bg)', borderRadius: 8, padding: 12 }}>
                 <div className="font-mono" style={{ fontSize: 9, color: 'var(--ng-muted)', marginBottom: 8 }}>
-                  {mealLog[today] ? 'Updating: ' : 'Logging: '}{Object.entries(mealChecks).filter(([, v]) => v).map(([k]) => k).join(', ') || 'All meals'} + snacks
+                  {mealLog[logDate] ? 'Updating' : 'Logging'} for {logDate === today ? 'today' : new Date(logDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+                </div>
+                <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+                  <input
+                    type="date"
+                    value={logDate}
+                    max={today}
+                    onChange={(e) => setLogDate(e.target.value)}
+                    className="ng-input"
+                    style={{ flex: 1, fontSize: 11, padding: '8px 10px' }}
+                  />
                 </div>
                 <input
                   value={logPromptNote}
@@ -1381,14 +1393,14 @@ export default function MealPlanTab() {
                   placeholder="Add a note (optional)..."
                   className="ng-input"
                   style={{ width: '100%', fontSize: 11, padding: '8px 10px', marginBottom: 8 }}
-                  autoFocus
                 />
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button
                     onClick={() => {
-                      logTodayMeals(false, logPromptNote, mealChecks);
+                      logMealsForDate(logDate, false, logPromptNote, mealChecks);
                       setShowLogPrompt(false);
                       setLogPromptNote('');
+                      setLogDate(getTodayStr());
                     }}
                     className="font-orbitron"
                     style={{
@@ -1402,13 +1414,14 @@ export default function MealPlanTab() {
                       cursor: 'pointer',
                     }}
                   >
-                    {mealLog[today] ? 'UPDATE LOG' : 'SAVE LOG'}
+                    {mealLog[logDate] ? 'UPDATE LOG' : 'SAVE LOG'}
                   </button>
                   <button
                     onClick={() => {
-                      logTodayMeals(true, logPromptNote, mealChecks);
+                      logMealsForDate(logDate, true, logPromptNote, mealChecks);
                       setShowLogPrompt(false);
                       setLogPromptNote('');
+                      setLogDate(getTodayStr());
                     }}
                     className="font-orbitron"
                     style={{
@@ -1424,7 +1437,7 @@ export default function MealPlanTab() {
                     🍔 CHEAT
                   </button>
                   <button
-                    onClick={() => { setShowLogPrompt(false); setLogPromptNote(''); }}
+                    onClick={() => { setShowLogPrompt(false); setLogPromptNote(''); setLogDate(getTodayStr()); }}
                     style={{
                       padding: '10px 12px',
                       fontSize: 9,
