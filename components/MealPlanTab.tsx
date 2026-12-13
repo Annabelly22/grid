@@ -280,6 +280,33 @@ export default function MealPlanTab() {
     saveMealLog({ ...mealLog, [dateStr]: entry });
   }, [plan, mealLog, saveMealLog]);
 
+  // Log meals from a specific plan day (selectedDay) to any date
+  const logPlanDayToDate = useCallback((sourceDayIdx: number, targetDate: string, isCheatDay: boolean = false) => {
+    const dayMeals = plan.days[sourceDayIdx];
+
+    const meals = {
+      breakfast: dayMeals.breakfast.map(m => ({ name: m.name, kcal: m.kcal })),
+      lunch: dayMeals.lunch.map(m => ({ name: m.name, kcal: m.kcal })),
+      dinner: dayMeals.dinner.map(m => ({ name: m.name, kcal: m.kcal })),
+      snack: dayMeals.snack.map(m => ({ name: m.name, kcal: m.kcal })),
+    };
+
+    const totalKcal = meals.breakfast.reduce((s, m) => s + m.kcal, 0) +
+                      meals.lunch.reduce((s, m) => s + m.kcal, 0) +
+                      meals.dinner.reduce((s, m) => s + m.kcal, 0) +
+                      meals.snack.reduce((s, m) => s + m.kcal, 0);
+
+    const entry: MealLogEntry = {
+      date: targetDate,
+      meals,
+      totalKcal,
+      isCheatDay,
+      notes: undefined,
+    };
+
+    saveMealLog({ ...mealLog, [targetDate]: entry });
+  }, [plan, mealLog, saveMealLog]);
+
   // Copy meals from a past date to today
   const copyMealsToToday = useCallback((fromDate: string) => {
     const sourceEntry = mealLog[fromDate];
@@ -2196,7 +2223,7 @@ export default function MealPlanTab() {
             <div style={{ display: 'flex', gap: 8 }}>
               <button
                 onClick={() => {
-                  logMealsForDate(quickLogDate, false, '', {});
+                  logPlanDayToDate(selectedDay, quickLogDate, false);
                   setShowQuickLog(false);
                 }}
                 className="font-orbitron"
@@ -2215,7 +2242,7 @@ export default function MealPlanTab() {
               </button>
               <button
                 onClick={() => {
-                  logMealsForDate(quickLogDate, true, '', {});
+                  logPlanDayToDate(selectedDay, quickLogDate, true);
                   setShowQuickLog(false);
                 }}
                 className="font-orbitron"
