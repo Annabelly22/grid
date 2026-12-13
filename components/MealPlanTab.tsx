@@ -2225,6 +2225,8 @@ export default function MealPlanTab() {
                 onClick={() => {
                   logPlanDayToDate(selectedDay, quickLogDate, false);
                   setShowQuickLog(false);
+                  setViewMode('log');
+                  setSelectedLogMonth(quickLogDate.slice(0, 7)); // YYYY-MM
                 }}
                 className="font-orbitron"
                 style={{
@@ -2244,6 +2246,8 @@ export default function MealPlanTab() {
                 onClick={() => {
                   logPlanDayToDate(selectedDay, quickLogDate, true);
                   setShowQuickLog(false);
+                  setViewMode('log');
+                  setSelectedLogMonth(quickLogDate.slice(0, 7)); // YYYY-MM
                 }}
                 className="font-orbitron"
                 style={{
