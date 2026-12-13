@@ -188,6 +188,10 @@ export default function MealPlanTab() {
   // Copy to today confirmation
   const [copyFromDate, setCopyFromDate] = useState<string | null>(null);
 
+  // Quick log popup (from day total tap)
+  const [showQuickLog, setShowQuickLog] = useState(false);
+  const [quickLogDate, setQuickLogDate] = useState(() => getTodayStr());
+
   // Body stats and fasting for TDEE/deficit calculations
   const [bodyStats, setBodyStats] = useState<{
     age: number;
@@ -1538,25 +1542,34 @@ export default function MealPlanTab() {
         })}
       </div>
 
-      {/* Day total */}
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: '10px 14px',
-        background: todayTotal > 1150 ? 'rgba(255,107,107,0.1)' : todayTotal < 1050 ? 'rgba(255,184,0,0.1)' : 'rgba(0,255,65,0.05)',
-        borderRadius: 8,
-        marginBottom: 16,
-      }}>
+      {/* Day total - tap to quick log */}
+      <div
+        onClick={() => { setQuickLogDate(getTodayStr()); setShowQuickLog(true); }}
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '10px 14px',
+          background: todayTotal > 1150 ? 'rgba(255,107,107,0.1)' : todayTotal < 1050 ? 'rgba(255,184,0,0.1)' : 'rgba(0,255,65,0.05)',
+          borderRadius: 8,
+          marginBottom: 16,
+          cursor: 'pointer',
+          border: '1px solid transparent',
+          transition: 'border-color 0.2s',
+        }}
+      >
         <div className="font-orbitron" style={{ fontSize: 9, color: 'var(--ng-text)', letterSpacing: '2px' }}>
           DAY {selectedDay + 1} TOTAL
         </div>
-        <div className="font-orbitron" style={{
-          fontSize: 14,
-          color: todayTotal > 1150 ? '#FF6B6B' : todayTotal < 1050 ? 'var(--ng-amber)' : 'var(--ng-green)',
-          letterSpacing: '1px',
-        }}>
-          {todayTotal} kcal
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div className="font-orbitron" style={{
+            fontSize: 14,
+            color: todayTotal > 1150 ? '#FF6B6B' : todayTotal < 1050 ? 'var(--ng-amber)' : 'var(--ng-green)',
+            letterSpacing: '1px',
+          }}>
+            {todayTotal} kcal
+          </div>
+          <div style={{ fontSize: 10, color: 'var(--ng-muted)' }}>📝</div>
         </div>
       </div>
 
@@ -2128,6 +2141,113 @@ export default function MealPlanTab() {
         ↺ RESET TO DEFAULT PLAN
       </button>
         </>
+      )}
+
+      {/* Quick Log Popup (from day total tap) */}
+      {showQuickLog && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0,0,0,0.8)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000,
+          padding: 20,
+        }}>
+          <div style={{
+            background: 'var(--ng-surface)',
+            border: '1px solid var(--ng-green)',
+            borderRadius: 12,
+            padding: 20,
+            maxWidth: 320,
+            width: '100%',
+          }}>
+            <div className="font-orbitron" style={{ fontSize: 12, color: 'var(--ng-green)', marginBottom: 12 }}>
+              📝 LOG {DAY_NAMES[selectedDay].toUpperCase()}&apos;S MEALS
+            </div>
+            <div className="font-mono" style={{ fontSize: 11, color: 'var(--ng-text)', marginBottom: 12 }}>
+              {todayTotal} kcal from your meal plan
+            </div>
+
+            {/* Date picker */}
+            <div style={{ marginBottom: 12 }}>
+              <div className="font-mono" style={{ fontSize: 9, color: 'var(--ng-muted)', marginBottom: 6 }}>LOG TO DATE</div>
+              <input
+                type="date"
+                value={quickLogDate}
+                max={getTodayStr()}
+                onChange={(e) => setQuickLogDate(e.target.value)}
+                className="ng-input"
+                style={{ width: '100%', fontSize: 12, padding: '10px' }}
+              />
+            </div>
+
+            {/* Warning if date already has log */}
+            {mealLog[quickLogDate] && (
+              <div className="font-mono" style={{ fontSize: 9, color: 'var(--ng-amber)', marginBottom: 12, padding: 8, background: 'rgba(255,184,0,0.1)', borderRadius: 6 }}>
+                ⚠️ {quickLogDate === today ? 'Today' : new Date(quickLogDate + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} already has a log ({mealLog[quickLogDate]?.totalKcal} kcal) - will be replaced
+              </div>
+            )}
+
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button
+                onClick={() => {
+                  logMealsForDate(quickLogDate, false, '', {});
+                  setShowQuickLog(false);
+                }}
+                className="font-orbitron"
+                style={{
+                  flex: 1,
+                  padding: '12px',
+                  fontSize: 10,
+                  background: 'var(--ng-green)',
+                  color: '#000',
+                  border: 'none',
+                  borderRadius: 6,
+                  cursor: 'pointer',
+                }}
+              >
+                LOG IT
+              </button>
+              <button
+                onClick={() => {
+                  logMealsForDate(quickLogDate, true, '', {});
+                  setShowQuickLog(false);
+                }}
+                className="font-orbitron"
+                style={{
+                  padding: '12px',
+                  fontSize: 10,
+                  background: 'transparent',
+                  color: 'var(--ng-amber)',
+                  border: '1px solid var(--ng-amber)',
+                  borderRadius: 6,
+                  cursor: 'pointer',
+                }}
+              >
+                🍔 CHEAT
+              </button>
+              <button
+                onClick={() => setShowQuickLog(false)}
+                style={{
+                  padding: '12px',
+                  fontSize: 10,
+                  background: 'transparent',
+                  color: 'var(--ng-muted)',
+                  border: '1px solid var(--ng-border)',
+                  borderRadius: 6,
+                  cursor: 'pointer',
+                }}
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Copy to Today Confirmation Modal */}
