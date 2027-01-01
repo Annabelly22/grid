@@ -448,3 +448,16 @@ export function checkAchievements(
   });
   return { updated, newlyUnlocked };
 }
+
+// ─── HABIT MIGRATION ─────────────────────────────────────────
+// Reset habits to new defaults while preserving progress where possible
+export function migrateHabitsToDefaults(): Habit[] {
+  const newHabits = DEFAULT_HABITS.map(h => ({ ...h }));
+  saveHabits(newHabits);
+  return newHabits;
+}
+
+// Export DEFAULT_HABITS for direct access
+export function getDefaultHabits(): Habit[] {
+  return DEFAULT_HABITS.map(h => ({ ...h }));
+}

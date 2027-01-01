@@ -186,10 +186,11 @@ interface Props {
   onUpdateCodename: (name: string) => void;
   onToggleTheme: () => void;
   onResetData: () => void;
+  onResetHabits: () => void;
   onCompleteMission: (id: string) => void;
 }
 
-export default function ProfileTab({ profile, habits, achievements, missions, theme, onUpdateCodename, onToggleTheme, onResetData, onCompleteMission }: Props) {
+export default function ProfileTab({ profile, habits, achievements, missions, theme, onUpdateCodename, onToggleTheme, onResetData, onResetHabits, onCompleteMission }: Props) {
   const { saveNow } = useGridContext();
   const [editingName, setEditingName] = useState(false);
   const [newName, setNewName] = useState(profile.codename);
@@ -1066,6 +1067,27 @@ export default function ProfileTab({ profile, habits, achievements, missions, th
 
         {/* Notification Settings */}
         <NotificationSettings habits={habits} />
+
+        {/* Sync Habits */}
+        <div className="card mb-4" style={{ borderColor: 'rgba(0,212,255,0.3)' }}>
+          <div className="font-orbitron mb-2" style={{ fontSize: 9, color: 'var(--ng-cyan)', letterSpacing: '2px' }}>🔄 SYNC HABITS</div>
+          <div className="font-mono mb-3" style={{ fontSize: 10, color: 'var(--ng-muted)' }}>
+            Reset habits to the streamlined 18-habit system aligned with your 2027 goals.
+          </div>
+          <button onClick={onResetHabits} style={{
+            width: '100%',
+            padding: '10px',
+            fontSize: 11,
+            fontWeight: 600,
+            background: 'rgba(0,212,255,0.12)',
+            color: 'var(--ng-cyan)',
+            border: '1px solid var(--ng-cyan)',
+            borderRadius: 8,
+            cursor: 'pointer',
+          }}>
+            RESET TO 2027 GOALS
+          </button>
+        </div>
 
         {/* Danger zone */}
         <div className="card mb-4" style={{ borderColor: 'rgba(255,71,87,0.3)' }}>

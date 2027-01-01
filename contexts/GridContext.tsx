@@ -8,6 +8,7 @@ import {
   loadTradeJournal,
   checkAchievements,
   getLevel,
+  migrateHabitsToDefaults,
 } from '../lib/gameStore';
 import { Storage } from '../lib/storage';
 import { getCyclePhase, CYCLE_PHASES, CyclePhase } from '../lib/supplementData';
@@ -62,6 +63,7 @@ interface GridContextValue {
   handleToggleTheme: () => void;
   handleUpdateCodename: (name: string) => void;
   handleResetData: () => void;
+  handleResetHabits: () => void;
   handleLogTrade: (data: Omit<TradeSession, 'id' | 'createdAt'>) => void;
   handleUpdateTrade: (id: string, data: Partial<Omit<TradeSession, 'id' | 'createdAt'>>) => void;
   handleDeleteTradeSession: (id: string) => void;
@@ -747,6 +749,19 @@ export function GridProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const handleResetHabits = () => {
+    const confirmed = window.confirm(
+      '🔄 RESET HABITS TO 2027 GOALS?\n\n' +
+      'This will replace your current habits with the streamlined 18-habit system aligned to your 2027 goals.\n\n' +
+      'Streaks and completion history will be reset.'
+    );
+    if (confirmed) {
+      const newHabits = migrateHabitsToDefaults();
+      setHabits(newHabits);
+      triggerSync();
+    }
+  };
+
   const clearPhaseChange = () => setPhaseChange(null);
 
   const enterStormMode = () => {
@@ -771,7 +786,7 @@ export function GridProvider({ children }: { children: ReactNode }) {
       setTab, setOnboardName, clearPhaseChange,
       handleOnboard, handleCompleteHabit, handleUncompleteHabit,
       handleAddHabit, handleDeleteHabit, handleEditHabit, handleCompleteMission,
-      handleFocusMinutes, handleToggleTheme, handleUpdateCodename, handleResetData,
+      handleFocusMinutes, handleToggleTheme, handleUpdateCodename, handleResetData, handleResetHabits,
       handleToggleFavorite, handleReorderHabits, handleLinkHabits, clearLevelUp,
       handleLogTrade, handleUpdateTrade, handleDeleteTradeSession, handleSetPriorities, handleSetCycleStart,
       undoDelete,

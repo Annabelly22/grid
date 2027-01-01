@@ -38,7 +38,7 @@ function App() {
     isSyncing, pendingDelete, undoDelete, stormActive,
     setOnboardName, handleOnboard, handleCompleteHabit, handleUncompleteHabit,
     handleAddHabit, handleDeleteHabit, handleEditHabit, handleCompleteMission,
-    handleFocusMinutes, handleToggleTheme, handleUpdateCodename, handleResetData,
+    handleFocusMinutes, handleToggleTheme, handleUpdateCodename, handleResetData, handleResetHabits,
     handleToggleFavorite, handleReorderHabits, handleLinkHabits, clearLevelUp,
     handleLogTrade, handleUpdateTrade, handleDeleteTradeSession, handleSetPriorities,
     enterStormMode, exitStormMode, syncNow,
@@ -205,7 +205,7 @@ function App() {
         {tab === 'habits'    && <HabitsTab habits={habits} onCompleteHabit={handleCompleteHabit} onUncompleteHabit={handleUncompleteHabit} onAddHabit={handleAddHabit} onDeleteHabit={handleDeleteHabit} onEditHabit={handleEditHabit} onToggleFavorite={handleToggleFavorite} onReorderHabits={handleReorderHabits} onLinkHabits={handleLinkHabits} />}
         {tab === 'body'      && <BodyTab onNavigateToHabits={() => setTab('habits')} />}
         {tab === 'coach'     && <CoachTab profile={profile} habits={habits} onFocusMinutes={handleFocusMinutes} tradeJournal={tradeJournal} onLogTrade={handleLogTrade} onUpdateTrade={handleUpdateTrade} onDeleteTradeSession={handleDeleteTradeSession} />}
-        {tab === 'profile'   && <ProfileTab profile={profile} habits={habits} achievements={achievements} missions={missions} theme={theme} onUpdateCodename={handleUpdateCodename} onToggleTheme={handleToggleTheme} onResetData={handleResetData} onCompleteMission={handleCompleteMission} />}
+        {tab === 'profile'   && <ProfileTab profile={profile} habits={habits} achievements={achievements} missions={missions} theme={theme} onUpdateCodename={handleUpdateCodename} onToggleTheme={handleToggleTheme} onResetData={handleResetData} onResetHabits={handleResetHabits} onCompleteMission={handleCompleteMission} />}
         {tab === 'meals'     && <div className="content-area" style={{ paddingBottom: 80 }}><MealPlanTab /></div>}
         {tab === 'storm'     && <StormTab onExit={exitStormMode} triggerSync={syncNow} />}
 

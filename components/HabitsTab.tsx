@@ -12,6 +12,7 @@ import WeeklyScorecard from './WeeklyScorecard';
 type HabitEditFields = Pick<Habit, 'name' | 'category' | 'icon' | 'xpReward' | 'weeklyTarget' | 'reminderTime' | 'identity' | 'linkedHabits'>;
 
 type ViewMode = 'stack' | 'list' | 'stats';
+type HabitFilter = 'all' | 'daily' | 'weekly';
 
 interface Props {
   habits: Habit[];
@@ -36,6 +37,7 @@ const CATEGORY_OPTIONS: { value: HabitCategory; label: string }[] = [
 
 export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, onAddHabit, onDeleteHabit, onEditHabit, onToggleFavorite, onReorderHabits }: Props) {
   const [viewMode, setViewMode] = useState<ViewMode>('stack');
+  const [habitFilter, setHabitFilter] = useState<HabitFilter>('all');
   const [showAdd, setShowAdd] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
 
@@ -48,8 +50,20 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
   const [weeklyTarget, setWeeklyTarget] = useState<number | undefined>(undefined);
 
   const dayOfWeek = new Date().getDay();
-  const completedCount = habits.filter(h => h.completedToday).length;
-  const totalCount = habits.length;
+
+  // Filter habits based on selection
+  const filteredHabits = useMemo(() => {
+    if (habitFilter === 'daily') return habits.filter(h => !h.weeklyTarget);
+    if (habitFilter === 'weekly') return habits.filter(h => h.weeklyTarget);
+    return habits;
+  }, [habits, habitFilter]);
+
+  const completedCount = filteredHabits.filter(h => h.completedToday).length;
+  const totalCount = filteredHabits.length;
+
+  // Count for badges
+  const dailyCount = habits.filter(h => !h.weeklyTarget).length;
+  const weeklyCount = habits.filter(h => h.weeklyTarget).length;
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
 
@@ -142,7 +156,7 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
         </div>
 
         {/* View Toggle */}
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
           {(['stack', 'list', 'stats'] as ViewMode[]).map(mode => (
             <button
               key={mode}
@@ -161,6 +175,30 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
               }}
             >
               {mode === 'stack' ? '📋 TODAY' : mode === 'list' ? '☰ ALL' : '📊 STATS'}
+            </button>
+          ))}
+        </div>
+
+        {/* Habit Filter (Daily/Weekly) */}
+        <div style={{ display: 'flex', gap: 6 }}>
+          {(['all', 'daily', 'weekly'] as HabitFilter[]).map(filter => (
+            <button
+              key={filter}
+              onClick={() => setHabitFilter(filter)}
+              style={{
+                flex: 1,
+                padding: '6px 10px',
+                fontSize: 9,
+                fontWeight: 600,
+                letterSpacing: '0.5px',
+                background: habitFilter === filter ? 'rgba(48,209,88,0.12)' : 'transparent',
+                color: habitFilter === filter ? 'var(--ng-green)' : 'var(--ng-dimmer)',
+                border: `1px solid ${habitFilter === filter ? 'var(--ng-green)' : 'var(--ng-border)'}`,
+                borderRadius: 6,
+                cursor: 'pointer',
+              }}
+            >
+              {filter === 'all' ? `ALL (${habits.length})` : filter === 'daily' ? `DAILY (${dailyCount})` : `WEEKLY (${weeklyCount})`}
             </button>
           ))}
         </div>
@@ -294,7 +332,7 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
         {/* Stack View */}
         {viewMode === 'stack' && (
           <DailyStack
-            habits={habits}
+            habits={filteredHabits}
             onCompleteHabit={onCompleteHabit}
             dayOfWeek={dayOfWeek}
           />
@@ -303,8 +341,8 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
         {/* List View */}
         {viewMode === 'list' && (
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-            <SortableContext items={habits.map(h => h.id)} strategy={verticalListSortingStrategy}>
-              {habits.map(habit => (
+            <SortableContext items={filteredHabits.map(h => h.id)} strategy={verticalListSortingStrategy}>
+              {filteredHabits.map(habit => (
                 <SortableHabitRow
                   key={habit.id}
                   habit={habit}
@@ -326,7 +364,7 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
               <HabitHeatmap />
             </div>
             <div className="mb-4">
-              <WeeklyScorecard habits={habits} />
+              <WeeklyScorecard habits={filteredHabits} />
             </div>
           </div>
         )}
