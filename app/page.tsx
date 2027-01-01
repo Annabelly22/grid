@@ -198,20 +198,9 @@ function App() {
           </div>
         )}
 
-        {/* Mobile header with logo + NOW strip - Hub only */}
+        {/* NOW strip - Hub only, after safe area padding */}
         {tab === 'dashboard' && (
-          <div style={{ paddingTop: 'max(12px, env(safe-area-inset-top, 12px))' }}>
-            <div className="mobile-header" style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '8px 16px 4px',
-            }}>
-              <GridLogo variant="lockup" size={28} />
-              <div className="font-mono" style={{ fontSize: 10, color: 'var(--ng-muted)' }}>
-                {new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
-              </div>
-            </div>
+          <div style={{ paddingTop: 'max(8px, env(safe-area-inset-top, 8px))' }}>
             <NowStrip />
           </div>
         )}

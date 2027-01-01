@@ -605,20 +605,28 @@ export default function Dashboard({ profile, habits, onNavigate, onCompleteHabit
   return (
     <div className="content-area" style={{ paddingBottom: 80 }}>
 
-      {/* ── Header ─────────────────────────────────────────── */}
-      <div className="px-4 pt-4 pb-4" style={{ borderBottom: '0.5px solid var(--ng-border)' }}>
-        <div className="flex items-center justify-between">
-          <GridLogo variant="lockup" size={36} />
-          <div className="text-right">
-            <div className="font-orbitron font-bold" style={{ fontSize: 11, color: 'var(--ng-amber)', letterSpacing: '2px' }}>
-              {profile.codename}
-            </div>
-            <div className="font-orbitron" style={{ fontSize: 9, color: 'var(--ng-muted)', letterSpacing: '1px' }}>
-              {lvl.title} · LV{lvl.level} · {profile.xp.toLocaleString()} XP
+      {/* ── Header (Compact) ─────────────────────────────────── */}
+      <div className="px-4 pt-2 pb-3">
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-3">
+            <GridLogo variant="mark" size={24} />
+            <div>
+              <div className="font-orbitron font-bold" style={{ fontSize: 13, color: 'var(--ng-text)', letterSpacing: '1px' }}>
+                {profile.codename}
+              </div>
+              <div className="font-mono" style={{ fontSize: 9, color: 'var(--ng-muted)' }}>
+                {lvl.title} · LV{lvl.level}
+              </div>
             </div>
           </div>
+          <div className="text-right">
+            <div className="font-orbitron" style={{ fontSize: 14, color: 'var(--ng-amber)', fontWeight: 700 }}>
+              {profile.xp.toLocaleString()}
+            </div>
+            <div className="font-mono" style={{ fontSize: 8, color: 'var(--ng-muted)' }}>XP</div>
+          </div>
         </div>
-        <div style={{ height: 2, background: 'var(--ng-border)', marginTop: 10, borderRadius: 1, overflow: 'hidden' }}>
+        <div style={{ height: 3, background: 'var(--ng-border)', borderRadius: 2, overflow: 'hidden' }}>
           <div style={{ height: '100%', width: `${lvl.progress}%`, background: 'linear-gradient(90deg, var(--ng-green), var(--ng-cyan))', transition: 'width 0.5s ease' }} />
         </div>
       </div>
