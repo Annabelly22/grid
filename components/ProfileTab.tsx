@@ -1072,7 +1072,7 @@ export default function ProfileTab({ profile, habits, achievements, missions, th
         <div className="card mb-4" style={{ borderColor: 'rgba(0,212,255,0.3)' }}>
           <div className="font-orbitron mb-2" style={{ fontSize: 9, color: 'var(--ng-cyan)', letterSpacing: '2px' }}>🔄 SYNC HABITS</div>
           <div className="font-mono mb-3" style={{ fontSize: 10, color: 'var(--ng-muted)' }}>
-            Reset habits to the streamlined 18-habit system aligned with your 2027 goals.
+            Add any missing habits from the 2027 goals system. Your existing habits are preserved.
           </div>
           <button onClick={onResetHabits} style={{
             width: '100%',
@@ -1085,7 +1085,7 @@ export default function ProfileTab({ profile, habits, achievements, missions, th
             borderRadius: 8,
             cursor: 'pointer',
           }}>
-            RESET TO 2027 GOALS
+            ADD 2027 GOAL HABITS
           </button>
         </div>
 

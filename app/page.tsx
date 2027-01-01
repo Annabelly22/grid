@@ -198,8 +198,23 @@ function App() {
           </div>
         )}
 
-        {/* NOW strip - Hub only */}
-        {tab === 'dashboard' && <div style={{ paddingTop: 'max(12px, env(safe-area-inset-top, 12px))' }}><NowStrip /></div>}
+        {/* Mobile header with logo + NOW strip - Hub only */}
+        {tab === 'dashboard' && (
+          <div style={{ paddingTop: 'max(12px, env(safe-area-inset-top, 12px))' }}>
+            <div className="mobile-header" style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '8px 16px 4px',
+            }}>
+              <GridLogo variant="lockup" size={28} />
+              <div className="font-mono" style={{ fontSize: 10, color: 'var(--ng-muted)' }}>
+                {new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+              </div>
+            </div>
+            <NowStrip />
+          </div>
+        )}
 
         {tab === 'dashboard' && <Dashboard profile={profile} habits={habits} onNavigate={t => setTab(t as Tab)} onCompleteHabit={handleCompleteHabit} dailyPriorities={dailyPriorities} onSetPriorities={handleSetPriorities} theme={theme} onToggleTheme={handleToggleTheme} achievements={achievements} missions={missions} onUpdateCodename={handleUpdateCodename} onResetData={handleResetData} onCompleteMission={handleCompleteMission} onEnterStormMode={enterStormMode} />}
         {tab === 'habits'    && <HabitsTab habits={habits} onCompleteHabit={handleCompleteHabit} onUncompleteHabit={handleUncompleteHabit} onAddHabit={handleAddHabit} onDeleteHabit={handleDeleteHabit} onEditHabit={handleEditHabit} onToggleFavorite={handleToggleFavorite} onReorderHabits={handleReorderHabits} onLinkHabits={handleLinkHabits} />}

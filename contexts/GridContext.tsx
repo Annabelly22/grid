@@ -751,9 +751,9 @@ export function GridProvider({ children }: { children: ReactNode }) {
 
   const handleResetHabits = () => {
     const confirmed = window.confirm(
-      '🔄 RESET HABITS TO 2027 GOALS?\n\n' +
-      'This will replace your current habits with the streamlined 18-habit system aligned to your 2027 goals.\n\n' +
-      'Streaks and completion history will be reset.'
+      '🔄 ADD 2027 GOAL HABITS?\n\n' +
+      'This will ADD any missing habits from the 2027 goals system to your existing habits.\n\n' +
+      'Your current habits and streaks will be preserved.'
     );
     if (confirmed) {
       const newHabits = migrateHabitsToDefaults();

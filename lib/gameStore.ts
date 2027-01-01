@@ -450,11 +450,19 @@ export function checkAchievements(
 }
 
 // ─── HABIT MIGRATION ─────────────────────────────────────────
-// Reset habits to new defaults while preserving progress where possible
+// Add new default habits that don't already exist (by ID)
 export function migrateHabitsToDefaults(): Habit[] {
-  const newHabits = DEFAULT_HABITS.map(h => ({ ...h }));
-  saveHabits(newHabits);
-  return newHabits;
+  const existing = loadHabits();
+  const existingIds = new Set(existing.map(h => h.id));
+
+  // Add any new habits from defaults that don't exist yet
+  const newHabits = DEFAULT_HABITS
+    .filter(h => !existingIds.has(h.id))
+    .map(h => ({ ...h }));
+
+  const merged = [...existing, ...newHabits];
+  saveHabits(merged);
+  return merged;
 }
 
 // Export DEFAULT_HABITS for direct access
