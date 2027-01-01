@@ -838,7 +838,301 @@ export default function Dashboard({ profile, habits, onNavigate, onCompleteHabit
           </div>
         </div>
 
-        {/* ── Storm Mode Entry ─────────────────────────────── */}
+        {/* ── EXECUTIVE FUNCTION SUPPORT ─────────────────────── */}
+        {/* NOW strip: Shows current block + countdown to next commitment */}
+        {(() => {
+          const now = new Date();
+          const hour = now.getHours();
+          const minute = now.getMinutes();
+          const dayOfWeek = now.getDay();
+
+          // Schedule data (matches DailyStack)
+          const SCHEDULE: Record<number, { blocks: { start: number; end: number; label: string; detail?: string }[] }> = {
+            0: { blocks: [ // Sunday
+              { start: 5, end: 10, label: 'MORNING', detail: 'Rest day' },
+              { start: 10, end: 18, label: 'DAY', detail: 'Church, meal prep' },
+              { start: 18, end: 22, label: 'EVENING', detail: 'Break fast 18:00' },
+            ]},
+            1: { blocks: [ // Monday
+              { start: 5, end: 6, label: 'TRAINING', detail: 'Home strength + cardio @ 05:30' },
+              { start: 6, end: 10, label: 'MORNING', detail: 'Trading 08:00, Meal 1 @ 10:00' },
+              { start: 10, end: 14, label: 'WORK', detail: 'Podcast script, Meal 2 @ 14:00' },
+              { start: 14, end: 18, label: 'AFTERNOON', detail: 'Project block, Dinner @ 17:45' },
+              { start: 18, end: 21, label: 'EVENING', detail: 'Read, log trades, bed 21:00' },
+            ]},
+            2: { blocks: [ // Tuesday
+              { start: 5, end: 10, label: 'MORNING', detail: 'Trading 08:00, Meal 1 @ 10:00' },
+              { start: 10, end: 14, label: 'WORK', detail: 'Job applications, Meal 2 @ 14:00' },
+              { start: 14, end: 16, label: 'AFTERNOON', detail: 'Project block' },
+              { start: 16, end: 18, label: 'GYM INTERVALS', detail: '1 min HARD + 2 min easy x6 @ 16:30' },
+              { start: 18, end: 21, label: 'EVENING', detail: 'Dinner 17:45, read, bed 21:00' },
+            ]},
+            3: { blocks: [ // Wednesday
+              { start: 5, end: 7, label: 'GYM', detail: 'Lower body @ 06:00' },
+              { start: 7, end: 10, label: 'MORNING', detail: 'Trading 08:00, Meal 1 @ 10:00' },
+              { start: 10, end: 14, label: 'WORK', detail: 'Podcast record, Meal 2 @ 14:00' },
+              { start: 14, end: 18, label: 'AFTERNOON', detail: 'Project block' },
+              { start: 18, end: 20, label: 'RUN CLUB', detail: '5K with Run Club Abuja @ 18:30' },
+              { start: 20, end: 21, label: 'EVENING', detail: 'Dinner 20:00, bed 21:00' },
+            ]},
+            4: { blocks: [ // Thursday
+              { start: 5, end: 6, label: 'TRAINING', detail: 'Steady cardio + core @ 05:30' },
+              { start: 6, end: 10, label: 'MORNING', detail: 'Trading 08:00, Meal 1 @ 10:00' },
+              { start: 10, end: 14, label: 'WORK', detail: 'Abuja research, Meal 2 @ 14:00' },
+              { start: 14, end: 18, label: 'AFTERNOON', detail: 'Project block, Dinner @ 17:45' },
+              { start: 18, end: 21, label: 'EVENING', detail: 'Family call, bed 21:00' },
+            ]},
+            5: { blocks: [ // Friday
+              { start: 5, end: 7, label: 'GYM', detail: 'Upper body @ 06:00' },
+              { start: 7, end: 14, label: 'WORK', detail: 'Publish podcast, review trades' },
+              { start: 14, end: 18, label: 'FASTING', detail: 'Fast until 18:00' },
+              { start: 18, end: 22, label: 'EVENING', detail: 'Break fast, open mic, bed 22:30' },
+            ]},
+            6: { blocks: [ // Saturday
+              { start: 5, end: 14, label: 'DAY', detail: 'Prayer, clean house' },
+              { start: 14, end: 17, label: 'AFTERNOON', detail: 'Site visit or event' },
+              { start: 16, end: 18, label: 'TRAINING', detail: 'Long steady 45 min @ 16:45' },
+              { start: 18, end: 22, label: 'EVENING', detail: 'Break fast, free evening' },
+            ]},
+          };
+
+          const todayBlocks = SCHEDULE[dayOfWeek]?.blocks || [];
+
+          // Find current block
+          let currentBlock = todayBlocks.find(b => hour >= b.start && hour < b.end);
+          if (!currentBlock && todayBlocks.length > 0) {
+            currentBlock = hour < todayBlocks[0].start
+              ? { start: 0, end: todayBlocks[0].start, label: 'PRE-DAY', detail: 'Day starts soon' }
+              : { start: 21, end: 24, label: 'WIND DOWN', detail: 'Prepare for sleep' };
+          }
+
+          // Find next block
+          const nextBlock = todayBlocks.find(b => b.start > hour);
+
+          // Calculate countdown
+          let countdownText = '';
+          let countdownMinutes = 0;
+          if (nextBlock) {
+            countdownMinutes = (nextBlock.start * 60) - (hour * 60 + minute);
+            const hrs = Math.floor(countdownMinutes / 60);
+            const mins = countdownMinutes % 60;
+            countdownText = hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+          }
+
+          // Determine urgency color
+          const isUrgent = countdownMinutes > 0 && countdownMinutes <= 15;
+          const isWarning = countdownMinutes > 15 && countdownMinutes <= 30;
+
+          return (
+            <div style={{
+              background: isUrgent
+                ? 'linear-gradient(135deg, rgba(255,71,87,0.15), rgba(255,71,87,0.05))'
+                : 'linear-gradient(135deg, rgba(0,212,255,0.1), rgba(0,255,65,0.05))',
+              border: `1px solid ${isUrgent ? 'rgba(255,71,87,0.4)' : 'rgba(0,212,255,0.25)'}`,
+              borderRadius: 16,
+              padding: '16px',
+              marginBottom: 16,
+            }}>
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="font-orbitron" style={{
+                    fontSize: 11,
+                    color: isUrgent ? 'var(--ng-red)' : 'var(--ng-cyan)',
+                    letterSpacing: '2px',
+                    marginBottom: 4,
+                  }}>
+                    ◆ NOW: {currentBlock?.label || 'FREE'}
+                  </div>
+                  <div className="font-mono" style={{ fontSize: 11, color: 'var(--ng-text)' }}>
+                    {currentBlock?.detail || 'No scheduled activity'}
+                  </div>
+                </div>
+                {nextBlock && (
+                  <div style={{ textAlign: 'right' }}>
+                    <div className="font-orbitron" style={{
+                      fontSize: 24,
+                      fontWeight: 900,
+                      color: isUrgent ? 'var(--ng-red)' : isWarning ? 'var(--ng-amber)' : 'var(--ng-green)',
+                      lineHeight: 1,
+                      textShadow: isUrgent ? '0 0 20px rgba(255,71,87,0.5)' : 'none',
+                    }}>
+                      {countdownText}
+                    </div>
+                    <div className="font-mono" style={{ fontSize: 9, color: 'var(--ng-muted)' }}>
+                      until {nextBlock.label}
+                    </div>
+                  </div>
+                )}
+              </div>
+              {isUrgent && (
+                <div className="font-orbitron" style={{
+                  marginTop: 10,
+                  padding: '8px 12px',
+                  background: 'rgba(255,71,87,0.15)',
+                  borderRadius: 8,
+                  fontSize: 9,
+                  color: 'var(--ng-red)',
+                  letterSpacing: '1px',
+                  textAlign: 'center',
+                }}>
+                  ⚡ TRANSITION NOW — STOP CURRENT TASK
+                </div>
+              )}
+            </div>
+          );
+        })()}
+
+        {/* ── ONE NEXT ACTION — single habit focus ──────────── */}
+        {(() => {
+          const hour = new Date().getHours();
+
+          // Get incomplete habits, prioritized by time of day
+          const incomplete = habits.filter(h => !h.completedToday);
+          if (incomplete.length === 0) return null;
+
+          // Priority scoring based on time
+          const scored = incomplete.map(h => {
+            const name = h.name.toLowerCase();
+            let score = 0;
+
+            // Morning (5-8): wake, water, training, read growth
+            if (hour >= 5 && hour < 8) {
+              if (name.includes('wake') || name.includes('5:00') || name.includes('5am')) score += 100;
+              else if (name.includes('water') || name.includes('journal')) score += 90;
+              else if (name.includes('train') || name.includes('gym') || name.includes('cardio')) score += 80;
+              else if (name.includes('read') && name.includes('growth')) score += 70;
+            }
+            // Work hours (8-14): trading, meals, job apps, podcast
+            else if (hour >= 8 && hour < 14) {
+              if (name.includes('trading') || name.includes('session')) score += 100;
+              else if (name.includes('meal 1')) score += 90;
+              else if (name.includes('job') || name.includes('application')) score += 85;
+              else if (name.includes('podcast')) score += 80;
+              else if (name.includes('meal 2')) score += 75;
+            }
+            // Afternoon (14-17): project, training (Tue/Sat)
+            else if (hour >= 14 && hour < 17) {
+              if (name.includes('project')) score += 100;
+              if (name.includes('train') || name.includes('gym')) score += 95;
+            }
+            // Evening (17-21): dinner, family, read, log, sleep
+            else if (hour >= 17 && hour < 21) {
+              if (name.includes('dinner')) score += 100;
+              else if (name.includes('family') || name.includes('connection')) score += 90;
+              else if (name.includes('read') && name.includes('self')) score += 80;
+              else if (name.includes('log') && name.includes('trade')) score += 75;
+              else if (name.includes('bed') || name.includes('sleep') || name.includes('21:00')) score += 70;
+            }
+            // Late (21+): sleep is priority
+            else if (hour >= 21) {
+              if (name.includes('bed') || name.includes('sleep')) score += 100;
+            }
+
+            // Boost favorites
+            if (h.favorited) score += 20;
+            // Boost streaks (don't break them)
+            if (h.streak > 0) score += h.streak * 2;
+
+            return { habit: h, score };
+          });
+
+          // Get the ONE next action
+          scored.sort((a, b) => b.score - a.score);
+          const nextAction = scored[0]?.habit;
+          if (!nextAction) return null;
+
+          return (
+            <div style={{
+              background: 'var(--ng-surface)',
+              border: '2px solid var(--ng-green)',
+              borderRadius: 16,
+              padding: '20px',
+              marginBottom: 20,
+            }}>
+              <div className="font-orbitron" style={{
+                fontSize: 9,
+                color: 'var(--ng-green)',
+                letterSpacing: '2px',
+                marginBottom: 12,
+              }}>
+                ◆ ONE NEXT ACTION
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                {/* Big checkbox */}
+                <button
+                  onClick={() => onCompleteHabit(nextAction.id)}
+                  style={{
+                    width: 48,
+                    height: 48,
+                    border: '3px solid var(--ng-green)',
+                    borderRadius: 12,
+                    background: 'transparent',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                    transition: 'all 0.15s',
+                  }}
+                >
+                  <span style={{ fontSize: 24 }}>{nextAction.icon}</span>
+                </button>
+
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div className="font-mono" style={{ fontSize: 14, color: 'var(--ng-text)', fontWeight: 600 }}>
+                    {nextAction.name}
+                  </div>
+                  {nextAction.identity && (
+                    <div className="font-mono" style={{
+                      fontSize: 10,
+                      color: 'var(--ng-purple)',
+                      fontStyle: 'italic',
+                      marginTop: 4,
+                    }}>
+                      I am someone who {nextAction.identity}
+                    </div>
+                  )}
+                </div>
+
+                <div className="font-orbitron" style={{
+                  fontSize: 14,
+                  color: 'var(--ng-amber)',
+                  flexShrink: 0,
+                }}>
+                  +{nextAction.xpReward}
+                </div>
+              </div>
+
+              {/* Streak warning if applicable */}
+              {nextAction.streak > 0 && (
+                <div className="font-mono" style={{
+                  marginTop: 12,
+                  padding: '8px 12px',
+                  background: 'rgba(255,184,0,0.1)',
+                  borderRadius: 8,
+                  fontSize: 10,
+                  color: 'var(--ng-amber)',
+                  textAlign: 'center',
+                }}>
+                  🔥 {nextAction.streak} day streak — don&apos;t break it
+                </div>
+              )}
+
+              {/* Remaining count */}
+              <div className="font-mono" style={{
+                marginTop: 12,
+                fontSize: 9,
+                color: 'var(--ng-dimmer)',
+                textAlign: 'center',
+              }}>
+                {incomplete.length - 1} more habits remaining today
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* ── Storm Mode Entry (moved lower) ─────────────────────────────── */}
         {onEnterStormMode && (
           <button
             onClick={onEnterStormMode}
@@ -867,64 +1161,6 @@ export default function Dashboard({ profile, habits, onNavigate, onCompleteHabit
             </div>
           </button>
         )}
-
-        {/* ── Thin divider ───────────────────────────────────── */}
-        <div style={{ height: 1, background: 'linear-gradient(90deg, transparent, var(--ng-border), transparent)', marginBottom: 20 }} />
-
-        {/* ── TODAY'S GRIND priorities ───────────────────────── */}
-        <div className="card mb-5" style={{ borderColor: 'rgba(0,212,255,0.25)' }}>
-          <div className="flex items-center justify-between mb-3">
-            <div className="font-orbitron" style={{ fontSize: 9, color: 'var(--ng-cyan)', letterSpacing: '2px' }}>◆ TODAY&apos;S GRIND</div>
-            {dailyPriorities.length > 0 && (
-              <button onClick={() => { onSetPriorities([]); setPriorityStruck([]); setPriorityInputs(['']); try { localStorage.removeItem('grid_priority_struck'); } catch {} }} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 9, color: 'var(--ng-dimmer)', fontFamily: 'inherit' }}>RESET</button>
-            )}
-          </div>
-          {dailyPriorities.length > 0 ? (
-            <div>
-              {dailyPriorities.map((p, i) => (
-                <button key={i} onClick={() => toggleStruck(i)}
-                  className="w-full text-left flex items-center gap-3 mb-2 p-2"
-                  style={{ background: 'var(--ng-bg)', border: '0.5px solid var(--ng-border)', borderRadius: 8 }}>
-                  <div style={{ width: 18, height: 18, border: `1.5px solid ${(priorityStruck[i] ?? false) ? 'var(--ng-green)' : 'var(--ng-border)'}`, borderRadius: 4, background: (priorityStruck[i] ?? false) ? 'var(--ng-green)' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    {(priorityStruck[i] ?? false) && <span style={{ color: '#000', fontWeight: 900, fontSize: 11 }}>✓</span>}
-                  </div>
-                  <span className="font-mono" style={{ fontSize: 12, color: (priorityStruck[i] ?? false) ? 'var(--ng-muted)' : 'var(--ng-text)', textDecoration: (priorityStruck[i] ?? false) ? 'line-through' : 'none', flex: 1 }}>{p}</span>
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div>
-              {priorityInputs.map((val, i) => (
-                <input key={i} className="ng-input w-full mb-2" style={{ fontSize: 12 }} placeholder={`Priority ${i + 1}...`} value={val}
-                  onChange={e => setPriorityInputs(prev => { const n = [...prev]; n[i] = e.target.value; return n; })} />
-              ))}
-              {/* Add more priority button */}
-              <button onClick={() => setPriorityInputs(prev => [...prev, ''])}
-                style={{ background: 'none', border: '0.5px dashed var(--ng-border)', borderRadius: 8, width: '100%', padding: '7px', cursor: 'pointer', fontSize: 10, color: 'var(--ng-dimmer)', fontFamily: 'inherit', marginBottom: 10, letterSpacing: '1px' }}>
-                + ADD PRIORITY
-              </button>
-              {/* Habit quick-fill chips — all habits */}
-              <div className="flex gap-1 overflow-x-auto pb-1 mb-3" style={{ scrollbarWidth: 'none' }}>
-                {habits.filter(h => !h.completedToday).map(h => (
-                  <button key={h.id} onClick={() => {
-                    const emptyIdx = priorityInputs.findIndex(p => !p.trim());
-                    if (emptyIdx !== -1) {
-                      setPriorityInputs(prev => { const n = [...prev]; n[emptyIdx] = h.name; return n; });
-                    } else {
-                      setPriorityInputs(prev => [...prev, h.name]);
-                    }
-                  }} className="font-mono flex-shrink-0"
-                    style={{ fontSize: 10, padding: '4px 8px', border: '0.5px solid var(--ng-border)', color: 'var(--ng-muted)', background: 'var(--ng-surface)', borderRadius: 12, cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                    {h.icon} {h.name}
-                  </button>
-                ))}
-              </div>
-              <button onClick={() => { const filled = priorityInputs.filter(p => p.trim()); if (filled.length > 0) { onSetPriorities(filled); const initial = filled.map(() => false); setPriorityStruck(initial); try { localStorage.setItem('grid_priority_struck', JSON.stringify(initial)); } catch {} } }} disabled={!priorityInputs.some(p => p.trim())} className="btn-green-solid w-full" style={{ opacity: priorityInputs.some(p => p.trim()) ? 1 : 0.4 }}>
-                LOCK IN
-              </button>
-            </div>
-          )}
-        </div>
 
         {/* ── Calories burned today ──────────────────────────── */}
         {(cals.total > 0) && (
