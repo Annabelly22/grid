@@ -142,7 +142,7 @@ const HABIT_PRIORITY: Record<string, number> = {
 };
 
 export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props) {
-  const [expandedStack, setExpandedStack] = useState<'morning' | 'work' | 'evening' | 'weekly' | null>('morning');
+  const [expandedStack, setExpandedStack] = useState<'morning' | 'work' | 'evening' | 'weekly' | 'custom' | null>('morning');
   const schedule = DAY_SCHEDULES[dayOfWeek];
   const dayName = DAY_NAMES[dayOfWeek];
   const isFastingDay = dayOfWeek === 0 || dayOfWeek === 5 || dayOfWeek === 6;
@@ -154,18 +154,17 @@ export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props
     const work: Habit[] = [];
     const evening: Habit[] = [];
     const weekly: Habit[] = [];
+    const custom: Habit[] = [];
 
     // Get today's weekly habit IDs
     const todayWeeklyIds = schedule.weeklyHabits || [];
 
-    // Morning habit IDs
+    // Known habit IDs for each stack
     const morningIds = ['wake_5am', 'training', 'reading'];
-    // Work habit IDs
     const workIds = ['trading_session', 'podcast_script', 'podcast_record', 'job_applications', 'abuja_research', 'podcast_publish'];
-    // Evening habit IDs
     const eveningIds = ['log_trades', 'weekly_review', 'supplements', 'sleep_9pm'];
-    // Weekly habit IDs
     const weeklyIds = ['church', 'meal_prep', 'run_club', 'site_visit', 'fasting_complete'];
+    const allKnownIds = new Set([...morningIds, ...workIds, ...eveningIds, ...weeklyIds]);
 
     for (const h of habits) {
       const id = h.id;
@@ -180,27 +179,40 @@ export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props
       } else if (eveningIds.includes(id)) {
         evening.push(h);
       } else if (weeklyIds.includes(id)) {
-        // Weekly habits not due today - still show in weekly stack
         weekly.push(h);
       } else {
-        // Unknown habits go to evening by default
-        evening.push(h);
+        // Custom/unknown habits - categorize by category or put in custom stack
+        if (h.category === 'body' || h.category === 'recovery') {
+          // Body/recovery habits go to morning
+          morning.push(h);
+        } else if (h.category === 'trade' || h.category === 'build') {
+          // Trade/build habits go to work
+          work.push(h);
+        } else if (h.category === 'mind' || h.category === 'spirit') {
+          // Mind/spirit habits go to evening
+          evening.push(h);
+        } else {
+          // Everything else goes to custom
+          custom.push(h);
+        }
       }
     }
 
-    // Sort each stack by priority
+    // Sort each stack by priority (known habits first, then by name)
     const sortByPriority = (a: Habit, b: Habit) => {
-      const pa = HABIT_PRIORITY[a.id] ?? 99;
-      const pb = HABIT_PRIORITY[b.id] ?? 99;
-      return pa - pb;
+      const pa = HABIT_PRIORITY[a.id] ?? 50;
+      const pb = HABIT_PRIORITY[b.id] ?? 50;
+      if (pa !== pb) return pa - pb;
+      return a.name.localeCompare(b.name);
     };
 
     morning.sort(sortByPriority);
     work.sort(sortByPriority);
     evening.sort(sortByPriority);
     weekly.sort(sortByPriority);
+    custom.sort((a, b) => a.name.localeCompare(b.name));
 
-    return { morning, work, evening, weekly };
+    return { morning, work, evening, weekly, custom };
   }, [habits, schedule.weeklyHabits]);
 
   const completedCount = habits.filter(h => h.completedToday).length;
@@ -210,7 +222,7 @@ export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props
   const renderStack = (
     title: string,
     stackHabits: Habit[],
-    stackKey: 'morning' | 'work' | 'evening' | 'weekly',
+    stackKey: 'morning' | 'work' | 'evening' | 'weekly' | 'custom',
     timeRange: string,
     icon: string
   ) => {
@@ -458,9 +470,14 @@ export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props
       {renderStack('WORK STACK', stackedHabits.work, 'work', '08:00 - 17:00', '💼')}
       {renderStack('EVENING STACK', stackedHabits.evening, 'evening', '17:00 - 21:00', '🌙')}
 
-      {/* Weekly Stack - only show if there are weekly habits due today */}
+      {/* Weekly Stack - only show if there are weekly habits */}
       {stackedHabits.weekly.length > 0 && (
-        renderStack('WEEKLY (DUE TODAY)', stackedHabits.weekly, 'weekly', 'Complete this week', '📅')
+        renderStack('WEEKLY', stackedHabits.weekly, 'weekly', 'Complete this week', '📅')
+      )}
+
+      {/* Custom Stack - only show if there are custom habits */}
+      {stackedHabits.custom.length > 0 && (
+        renderStack('CUSTOM', stackedHabits.custom, 'custom', 'Your added habits', '✨')
       )}
     </div>
   );
