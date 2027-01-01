@@ -446,6 +446,7 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
           <DailyStack
             habits={filteredHabits}
             onCompleteHabit={onCompleteHabit}
+            onEditHabit={openEdit}
             dayOfWeek={dayOfWeek}
           />
         )}

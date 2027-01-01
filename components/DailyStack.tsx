@@ -1,11 +1,155 @@
 'use client';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useCallback } from 'react';
 import { Habit, CATEGORY_COLORS } from '../lib/gameStore';
 
 interface Props {
   habits: Habit[];
   onCompleteHabit: (id: string) => void;
+  onEditHabit?: (habit: Habit) => void;
   dayOfWeek: number; // 0 = Sunday
+}
+
+// Long press hook
+function useLongPress(callback: () => void, ms = 500) {
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const callbackRef = useRef(callback);
+  callbackRef.current = callback;
+
+  const start = useCallback(() => {
+    timerRef.current = setTimeout(() => {
+      callbackRef.current();
+    }, ms);
+  }, [ms]);
+
+  const stop = useCallback(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  return {
+    onTouchStart: start,
+    onTouchEnd: stop,
+    onTouchMove: stop,
+    onMouseDown: start,
+    onMouseUp: stop,
+    onMouseLeave: stop,
+  };
+}
+
+// Habit row with long-press to edit
+function HabitRow({ habit, onComplete, onEdit }: { habit: Habit; onComplete: (id: string) => void; onEdit?: (habit: Habit) => void }) {
+  const [pressing, setPressing] = useState(false);
+
+  const longPressHandlers = useLongPress(() => {
+    if (onEdit) {
+      setPressing(false);
+      onEdit(habit);
+    }
+  }, 500);
+
+  const handleTouchStart = () => {
+    setPressing(true);
+    longPressHandlers.onTouchStart();
+  };
+
+  const handleTouchEnd = () => {
+    setPressing(false);
+    longPressHandlers.onTouchEnd();
+  };
+
+  const handleTouchMove = () => {
+    setPressing(false);
+    longPressHandlers.onTouchMove();
+  };
+
+  return (
+    <div
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      onTouchMove={handleTouchMove}
+      onMouseDown={() => { setPressing(true); longPressHandlers.onMouseDown(); }}
+      onMouseUp={() => { setPressing(false); longPressHandlers.onMouseUp(); }}
+      onMouseLeave={() => { setPressing(false); longPressHandlers.onMouseLeave(); }}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        padding: '10px 12px',
+        background: pressing ? 'rgba(0,212,255,0.08)' : (habit.completedToday ? 'rgba(48,209,88,0.06)' : 'var(--ng-bg)'),
+        border: `1px solid ${pressing ? 'var(--ng-cyan)' : (habit.completedToday ? 'rgba(48,209,88,0.3)' : 'var(--ng-border)')}`,
+        borderRadius: 10,
+        transition: 'all 0.15s',
+        cursor: onEdit ? 'pointer' : 'default',
+      }}
+    >
+      {/* Checkbox */}
+      <button
+        onClick={(e) => { e.stopPropagation(); onComplete(habit.id); }}
+        style={{
+          width: 24,
+          height: 24,
+          border: `2px solid ${habit.completedToday ? 'var(--ng-green)' : 'var(--ng-border)'}`,
+          borderRadius: 6,
+          background: habit.completedToday ? 'var(--ng-green)' : 'transparent',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+          flexShrink: 0,
+        }}
+      >
+        {habit.completedToday && <span style={{ color: '#000', fontWeight: 700, fontSize: 12 }}>✓</span>}
+      </button>
+
+      {/* Icon */}
+      <span style={{ fontSize: 16, flexShrink: 0 }}>{habit.icon}</span>
+
+      {/* Scheduled time */}
+      {habit.scheduledTime && (
+        <span className="font-mono" style={{
+          fontSize: 10,
+          color: 'var(--ng-cyan)',
+          fontWeight: 600,
+          flexShrink: 0,
+          minWidth: 45,
+        }}>
+          {habit.scheduledTime}
+        </span>
+      )}
+
+      {/* Name and identity */}
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div className="font-mono" style={{
+          fontSize: 11,
+          color: habit.completedToday ? 'var(--ng-muted)' : 'var(--ng-text)',
+          textDecoration: habit.completedToday ? 'line-through' : 'none',
+        }}>
+          {habit.name}
+        </div>
+        {habit.identity && (
+          <div className="font-mono" style={{
+            fontSize: 9,
+            color: 'var(--ng-purple)',
+            fontStyle: 'italic',
+            marginTop: 2,
+          }}>
+            I am someone who {habit.identity}
+          </div>
+        )}
+      </div>
+
+      {/* XP */}
+      <span className="font-orbitron" style={{
+        fontSize: 9,
+        color: 'var(--ng-amber)',
+        flexShrink: 0,
+      }}>
+        +{habit.xpReward}
+      </span>
+    </div>
+  );
 }
 
 // Day-specific training schedules from your 2027 plan
@@ -140,7 +284,7 @@ const HABIT_PRIORITY: Record<string, number> = {
   'fasting_complete': 40, // Fri/Sat/Sun - end of day
 };
 
-export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props) {
+export default function DailyStack({ habits, onCompleteHabit, onEditHabit, dayOfWeek }: Props) {
   const [expandedStack, setExpandedStack] = useState<'morning' | 'work' | 'evening' | 'weekly' | 'reserve' | null>('morning');
   const schedule = DAY_SCHEDULES[dayOfWeek];
   const dayName = DAY_NAMES[dayOfWeek];
@@ -344,82 +488,7 @@ export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props
                       marginLeft: 19,
                     }} />
                   )}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 10,
-                      padding: '10px 12px',
-                      background: habit.completedToday ? 'rgba(48,209,88,0.06)' : 'var(--ng-bg)',
-                      border: `1px solid ${habit.completedToday ? 'rgba(48,209,88,0.3)' : 'var(--ng-border)'}`,
-                      borderRadius: 10,
-                    }}
-                  >
-                    {/* Checkbox */}
-                    <button
-                      onClick={() => onCompleteHabit(habit.id)}
-                      style={{
-                        width: 24,
-                        height: 24,
-                        border: `2px solid ${habit.completedToday ? 'var(--ng-green)' : 'var(--ng-border)'}`,
-                        borderRadius: 6,
-                        background: habit.completedToday ? 'var(--ng-green)' : 'transparent',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        cursor: 'pointer',
-                        flexShrink: 0,
-                      }}
-                    >
-                      {habit.completedToday && <span style={{ color: '#000', fontWeight: 700, fontSize: 12 }}>✓</span>}
-                    </button>
-
-                    {/* Icon */}
-                    <span style={{ fontSize: 16, flexShrink: 0 }}>{habit.icon}</span>
-
-                    {/* Scheduled time */}
-                    {habit.scheduledTime && (
-                      <span className="font-mono" style={{
-                        fontSize: 10,
-                        color: 'var(--ng-cyan)',
-                        fontWeight: 600,
-                        flexShrink: 0,
-                        minWidth: 45,
-                      }}>
-                        {habit.scheduledTime}
-                      </span>
-                    )}
-
-                    {/* Name and identity */}
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div className="font-mono" style={{
-                        fontSize: 11,
-                        color: habit.completedToday ? 'var(--ng-muted)' : 'var(--ng-text)',
-                        textDecoration: habit.completedToday ? 'line-through' : 'none',
-                      }}>
-                        {habit.name}
-                      </div>
-                      {habit.identity && (
-                        <div className="font-mono" style={{
-                          fontSize: 9,
-                          color: 'var(--ng-purple)',
-                          fontStyle: 'italic',
-                          marginTop: 2,
-                        }}>
-                          I am someone who {habit.identity}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* XP */}
-                    <span className="font-orbitron" style={{
-                      fontSize: 9,
-                      color: 'var(--ng-amber)',
-                      flexShrink: 0,
-                    }}>
-                      +{habit.xpReward}
-                    </span>
-                  </div>
+                  <HabitRow habit={habit} onComplete={onCompleteHabit} onEdit={onEditHabit} />
                 </div>
               ))
             )}
