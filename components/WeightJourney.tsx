@@ -5,7 +5,7 @@ const WEIGHT_KEY = 'grid_weight_journey';
 
 interface WeightEntry {
   date: string; // ISO date
-  weight: number; // kg
+  weight: number; // lbs
 }
 
 interface WeightGoal {
@@ -14,7 +14,7 @@ interface WeightGoal {
   goalWeight: number;
   startDate: string;
   targetDate: string;
-  weeklyRate: number; // kg per week (negative for loss)
+  weeklyRate: number; // lbs per week (negative for loss)
   entries: WeightEntry[];
 }
 
@@ -24,7 +24,7 @@ const DEFAULT_GOAL: WeightGoal = {
   goalWeight: 0,
   startDate: new Date().toISOString().split('T')[0],
   targetDate: '',
-  weeklyRate: -0.5,
+  weeklyRate: -1.0,
   entries: [],
 };
 
@@ -59,7 +59,7 @@ export default function WeightJourney() {
   // Form state for setup
   const [formStart, setFormStart] = useState('');
   const [formGoal, setFormGoal] = useState('');
-  const [formRate, setFormRate] = useState('-0.5');
+  const [formRate, setFormRate] = useState('-1.0');
   const [formStartDate, setFormStartDate] = useState('');
 
   useEffect(() => {
@@ -125,7 +125,7 @@ export default function WeightJourney() {
   const openSetup = () => {
     setFormStart(goal.startWeight ? goal.startWeight.toString() : '');
     setFormGoal(goal.goalWeight ? goal.goalWeight.toString() : '');
-    setFormRate(goal.weeklyRate ? goal.weeklyRate.toString() : '-0.5');
+    setFormRate(goal.weeklyRate ? goal.weeklyRate.toString() : '-1.0');
     setFormStartDate(goal.startDate || new Date().toISOString().split('T')[0]);
     setEditingSetup(true);
     setView('setup');
@@ -182,7 +182,54 @@ export default function WeightJourney() {
   // Check if ahead/behind schedule
   const expectedWeight = hasValidGoal ? goal.startWeight + (goal.weeklyRate * (daysElapsed / 7)) : 0;
   const diff = hasValidGoal ? goal.currentWeight - expectedWeight : 0;
-  const status = Math.abs(diff) < 0.3 ? 'on-track' : (isLoss ? (diff < 0 ? 'ahead' : 'behind') : (diff > 0 ? 'ahead' : 'behind'));
+  const status = Math.abs(diff) < 0.7 ? 'on-track' : (isLoss ? (diff < 0 ? 'ahead' : 'behind') : (diff > 0 ? 'ahead' : 'behind'));
+
+  // Check if goal reached
+  const goalReached = progressPct >= 100;
+
+  // Next phase options (Atomic Habits: identity-based goals continue)
+  const NEXT_PHASES = [
+    {
+      id: 'maintain',
+      title: 'MAINTAIN',
+      icon: '⚖️',
+      color: 'var(--ng-green)',
+      identity: 'I am someone who maintains a healthy weight',
+      calories: 'Eat at maintenance (~0 cal adjustment)',
+      focus: 'Consistency, sustainable habits, enjoying your new body',
+      protein: '0.8-1g per lb bodyweight',
+    },
+    {
+      id: 'strength',
+      title: 'BUILD STRENGTH',
+      icon: '💪',
+      color: 'var(--ng-cyan)',
+      identity: 'I am someone who builds strength and muscle',
+      calories: 'Slight surplus (+200-300 cal/day)',
+      focus: 'Progressive overload, compound lifts, recovery',
+      protein: '1-1.2g per lb bodyweight',
+    },
+    {
+      id: 'cut',
+      title: 'CUT MORE',
+      icon: '🔥',
+      color: 'var(--ng-amber)',
+      identity: 'I am someone who pushes to their ideal physique',
+      calories: 'Continue deficit (-300-500 cal/day)',
+      focus: 'Preserve muscle, increase cardio, patience',
+      protein: '1-1.2g per lb bodyweight (critical)',
+    },
+    {
+      id: 'cardio',
+      title: 'CARDIO FOCUS',
+      icon: '🫀',
+      color: '#FF6B9D',
+      identity: 'I am someone who prioritizes heart health',
+      calories: 'Eat at maintenance or slight deficit',
+      focus: 'Zone 2 cardio, VO2 max, endurance',
+      protein: '0.7-0.9g per lb bodyweight',
+    },
+  ];
 
   // Show setup if no valid goal data
   if (view === 'setup' || editingSetup || !hasValidGoal) {
@@ -195,7 +242,7 @@ export default function WeightJourney() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
             <label className="font-mono" style={{ fontSize: 10, color: 'var(--ng-muted)', display: 'block', marginBottom: 6 }}>
-              Starting Weight (kg)
+              Starting Weight (lbs)
             </label>
             <input
               type="number"
@@ -203,14 +250,14 @@ export default function WeightJourney() {
               className="ng-input"
               value={formStart}
               onChange={e => setFormStart(e.target.value)}
-              placeholder="e.g. 75"
+              placeholder="e.g. 165"
               style={{ width: '100%' }}
             />
           </div>
 
           <div>
             <label className="font-mono" style={{ fontSize: 10, color: 'var(--ng-muted)', display: 'block', marginBottom: 6 }}>
-              Goal Weight (kg)
+              Goal Weight (lbs)
             </label>
             <input
               type="number"
@@ -218,17 +265,17 @@ export default function WeightJourney() {
               className="ng-input"
               value={formGoal}
               onChange={e => setFormGoal(e.target.value)}
-              placeholder="e.g. 65"
+              placeholder="e.g. 145"
               style={{ width: '100%' }}
             />
           </div>
 
           <div>
             <label className="font-mono" style={{ fontSize: 10, color: 'var(--ng-muted)', display: 'block', marginBottom: 6 }}>
-              Weekly Rate (kg/week)
+              Weekly Rate (lbs/week)
             </label>
             <div style={{ display: 'flex', gap: 8 }}>
-              {['-0.25', '-0.5', '-0.75', '-1.0'].map(r => (
+              {['-0.5', '-1.0', '-1.5', '-2.0'].map(r => (
                 <button
                   key={r}
                   onClick={() => setFormRate(r)}
@@ -244,12 +291,12 @@ export default function WeightJourney() {
                     cursor: 'pointer',
                   }}
                 >
-                  {r} kg
+                  {r} lb
                 </button>
               ))}
             </div>
             <div className="font-mono" style={{ fontSize: 9, color: 'var(--ng-dimmer)', marginTop: 6 }}>
-              -0.5 kg/week is sustainable. -1.0 kg/week is aggressive.
+              -1 lb/week is sustainable. -2 lbs/week is aggressive.
             </div>
           </div>
 
@@ -283,7 +330,7 @@ export default function WeightJourney() {
                   const target = addDays(formStartDate, weeks * 7);
                   return (
                     <>
-                      <strong style={{ color: 'var(--ng-green)' }}>{weeks} weeks</strong> to reach {formGoal} kg
+                      <strong style={{ color: 'var(--ng-green)' }}>{weeks} weeks</strong> to reach {formGoal} lbs
                       <br />
                       <span style={{ color: 'var(--ng-muted)', fontSize: 11 }}>
                         Target date: {formatDateLong(target)}
@@ -396,13 +443,13 @@ export default function WeightJourney() {
             <div className="font-orbitron" style={{ fontSize: 8, color: 'var(--ng-muted)', letterSpacing: '2px', marginBottom: 4 }}>CURRENT</div>
             <div className="font-orbitron" style={{ fontSize: 32, color: 'var(--ng-text)', fontWeight: 900, lineHeight: 1 }}>
               {goal.currentWeight.toFixed(1)}
-              <span style={{ fontSize: 14, color: 'var(--ng-muted)', marginLeft: 4 }}>kg</span>
+              <span style={{ fontSize: 14, color: 'var(--ng-muted)', marginLeft: 4 }}>lbs</span>
             </div>
           </div>
           <div style={{ textAlign: 'right' }}>
             <div className="font-orbitron" style={{ fontSize: 8, color: 'var(--ng-muted)', letterSpacing: '2px', marginBottom: 4 }}>GOAL</div>
             <div className="font-orbitron" style={{ fontSize: 20, color: 'var(--ng-green)', fontWeight: 700 }}>
-              {goal.goalWeight.toFixed(1)} kg
+              {goal.goalWeight.toFixed(1)} lbs
             </div>
           </div>
         </div>
@@ -420,13 +467,13 @@ export default function WeightJourney() {
           </div>
           <div className="flex justify-between mt-2">
             <span className="font-mono" style={{ fontSize: 10, color: 'var(--ng-muted)' }}>
-              {goal.startWeight.toFixed(1)} kg
+              {goal.startWeight.toFixed(1)} lbs
             </span>
             <span className="font-orbitron" style={{ fontSize: 11, color: progressPct >= 100 ? 'var(--ng-green)' : 'var(--ng-cyan)', fontWeight: 700 }}>
               {progressPct}%
             </span>
             <span className="font-mono" style={{ fontSize: 10, color: 'var(--ng-green)' }}>
-              {goal.goalWeight.toFixed(1)} kg
+              {goal.goalWeight.toFixed(1)} lbs
             </span>
           </div>
         </div>
@@ -437,13 +484,13 @@ export default function WeightJourney() {
             <div className="font-orbitron" style={{ fontSize: 16, color: 'var(--ng-green)', fontWeight: 700 }}>
               {isLoss ? '-' : '+'}{lost.toFixed(1)}
             </div>
-            <div className="font-mono" style={{ fontSize: 8, color: 'var(--ng-muted)', marginTop: 2 }}>KG {isLoss ? 'LOST' : 'GAINED'}</div>
+            <div className="font-mono" style={{ fontSize: 8, color: 'var(--ng-muted)', marginTop: 2 }}>LBS {isLoss ? 'LOST' : 'GAINED'}</div>
           </div>
           <div style={{ textAlign: 'center', padding: '10px 6px', background: 'var(--ng-bg)', borderRadius: 10 }}>
             <div className="font-orbitron" style={{ fontSize: 16, color: 'var(--ng-amber)', fontWeight: 700 }}>
               {remaining.toFixed(1)}
             </div>
-            <div className="font-mono" style={{ fontSize: 8, color: 'var(--ng-muted)', marginTop: 2 }}>KG TO GO</div>
+            <div className="font-mono" style={{ fontSize: 8, color: 'var(--ng-muted)', marginTop: 2 }}>LBS TO GO</div>
           </div>
           <div style={{ textAlign: 'center', padding: '10px 6px', background: 'var(--ng-bg)', borderRadius: 10 }}>
             <div className="font-orbitron" style={{ fontSize: 16, color: 'var(--ng-cyan)', fontWeight: 700 }}>
@@ -470,10 +517,110 @@ export default function WeightJourney() {
             {status === 'on-track' ? '✓ ON TRACK' : status === 'ahead' ? '🚀 AHEAD OF SCHEDULE' : '⚡ PUSH HARDER'}
           </span>
           <span className="font-mono" style={{ fontSize: 9, color: 'var(--ng-muted)', marginLeft: 8 }}>
-            Expected: {expectedWeight.toFixed(1)} kg
+            Expected: {expectedWeight.toFixed(1)} lbs
           </span>
         </div>
       </div>
+
+      {/* Goal Reached - What's Next (Atomic Habits: the journey continues) */}
+      {goalReached && (
+        <div style={{
+          padding: 20,
+          background: 'linear-gradient(135deg, rgba(48,209,88,0.12), rgba(255,184,0,0.08))',
+          border: '1px solid rgba(48,209,88,0.3)',
+          borderRadius: 16,
+          marginBottom: 20,
+        }}>
+          {/* Celebration */}
+          <div style={{ textAlign: 'center', marginBottom: 20 }}>
+            <div style={{ fontSize: 40, marginBottom: 8 }}>🏆</div>
+            <div className="font-orbitron" style={{ fontSize: 14, color: 'var(--ng-green)', letterSpacing: '2px', marginBottom: 4 }}>
+              GOAL ACHIEVED
+            </div>
+            <div className="font-mono" style={{ fontSize: 11, color: 'var(--ng-muted)' }}>
+              You've proven you can transform. The question now is: who do you want to become next?
+            </div>
+          </div>
+
+          {/* Atomic Habits Quote */}
+          <div style={{
+            padding: 12,
+            background: 'rgba(0,0,0,0.2)',
+            borderRadius: 10,
+            marginBottom: 20,
+            borderLeft: '3px solid var(--ng-amber)',
+          }}>
+            <div className="font-mono" style={{ fontSize: 10, color: 'var(--ng-text)', fontStyle: 'italic', lineHeight: 1.6 }}>
+              "The goal is not to lose weight. The goal is to become the type of person who maintains a healthy lifestyle."
+            </div>
+            <div className="font-mono" style={{ fontSize: 9, color: 'var(--ng-amber)', marginTop: 6 }}>
+              — Atomic Habits
+            </div>
+          </div>
+
+          {/* Next Phase Options */}
+          <div className="font-orbitron" style={{ fontSize: 8, color: 'var(--ng-cyan)', letterSpacing: '3px', marginBottom: 12 }}>
+            WHAT'S NEXT?
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {NEXT_PHASES.map(phase => (
+              <div
+                key={phase.id}
+                style={{
+                  padding: 14,
+                  background: 'var(--ng-bg)',
+                  border: `1px solid ${phase.color}44`,
+                  borderLeft: `3px solid ${phase.color}`,
+                  borderRadius: 10,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                  <span style={{ fontSize: 20 }}>{phase.icon}</span>
+                  <div className="font-orbitron" style={{ fontSize: 12, color: phase.color, letterSpacing: '1px' }}>
+                    {phase.title}
+                  </div>
+                </div>
+
+                <div className="font-mono" style={{ fontSize: 10, color: 'var(--ng-purple)', fontStyle: 'italic', marginBottom: 8 }}>
+                  "{phase.identity}"
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <div className="font-mono" style={{ fontSize: 9, color: 'var(--ng-muted)' }}>
+                    <strong style={{ color: 'var(--ng-text)' }}>Calories:</strong> {phase.calories}
+                  </div>
+                  <div className="font-mono" style={{ fontSize: 9, color: 'var(--ng-muted)' }}>
+                    <strong style={{ color: 'var(--ng-text)' }}>Protein:</strong> {phase.protein}
+                  </div>
+                  <div className="font-mono" style={{ fontSize: 9, color: 'var(--ng-muted)' }}>
+                    <strong style={{ color: 'var(--ng-text)' }}>Focus:</strong> {phase.focus}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* New Goal Button */}
+          <button
+            onClick={openSetup}
+            style={{
+              width: '100%',
+              marginTop: 16,
+              padding: '14px',
+              fontSize: 12,
+              fontWeight: 600,
+              background: 'var(--ng-green)',
+              color: '#000',
+              border: 'none',
+              borderRadius: 10,
+              cursor: 'pointer',
+            }}
+          >
+            SET NEW GOAL
+          </button>
+        </div>
+      )}
 
       {view === 'timeline' && (
         <>
@@ -536,7 +683,7 @@ export default function WeightJourney() {
                           : 'var(--ng-muted)',
                         fontWeight: 600,
                       }}>
-                        {hasActual ? p.actual!.toFixed(1) : p.projected.toFixed(1)} kg
+                        {hasActual ? p.actual!.toFixed(1) : p.projected.toFixed(1)} lbs
                       </div>
                       {hasActual && (
                         <div className="font-mono" style={{ fontSize: 9, color: 'var(--ng-dimmer)' }}>
@@ -591,7 +738,7 @@ export default function WeightJourney() {
                 className="ng-input"
                 value={newWeight}
                 onChange={e => setNewWeight(e.target.value)}
-                placeholder="e.g. 72.5"
+                placeholder="e.g. 158.5"
                 style={{ flex: 1, fontSize: 16, textAlign: 'center' }}
               />
               <button
@@ -664,7 +811,7 @@ export default function WeightJourney() {
                           </span>
                         )}
                         <span className="font-orbitron" style={{ fontSize: 13, color: 'var(--ng-text)', fontWeight: 600 }}>
-                          {entry.weight.toFixed(1)} kg
+                          {entry.weight.toFixed(1)} lbs
                         </span>
                       </div>
                     </div>
