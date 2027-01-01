@@ -1,12 +1,13 @@
 'use client';
 import { useState, useEffect } from 'react';
 
-// Schedule blocks per day of week
+// Schedule blocks per day of week - activity blocks only, fasting is separate
 const SCHEDULE: Record<number, { start: number; end: number; label: string }[]> = {
-  0: [ // Sunday
+  0: [ // Sunday - Rest day
     { start: 5, end: 10, label: 'MORNING' },
-    { start: 10, end: 18, label: 'REST DAY' },
-    { start: 18, end: 22, label: 'EVENING' },
+    { start: 10, end: 14, label: 'CHURCH' },
+    { start: 14, end: 18, label: 'MEAL PREP' },
+    { start: 18, end: 21, label: 'EVENING' },
   ],
   1: [ // Monday
     { start: 5, end: 6, label: 'TRAINING' },
@@ -43,19 +44,24 @@ const SCHEDULE: Record<number, { start: number; end: number; label: string }[]> 
     { start: 17, end: 18, label: 'DINNER' },
     { start: 18, end: 21, label: 'EVENING' },
   ],
-  5: [ // Friday
+  5: [ // Friday - 20:4 fast but still has activities
     { start: 5, end: 7, label: 'GYM' },
     { start: 7, end: 12, label: 'DEEP WORK' },
-    { start: 12, end: 18, label: 'FASTING' },
+    { start: 12, end: 15, label: 'PROJECT' },
+    { start: 15, end: 18, label: 'REVIEW' },
     { start: 18, end: 22, label: 'EVENING' },
   ],
-  6: [ // Saturday
-    { start: 5, end: 12, label: 'MORNING' },
-    { start: 12, end: 16, label: 'DAY' },
+  6: [ // Saturday - 20:4 fast but still has activities
+    { start: 5, end: 10, label: 'MORNING' },
+    { start: 10, end: 14, label: 'ERRANDS' },
+    { start: 14, end: 16, label: 'FREE' },
     { start: 16, end: 18, label: 'TRAINING' },
     { start: 18, end: 22, label: 'EVENING' },
   ],
 };
+
+// Fasting days: Fri (5), Sat (6), Sun (0) - 20:4 fast until 18:00
+const FASTING_DAYS = [0, 5, 6];
 
 function formatDuration(minutes: number): string {
   if (minutes < 0) return '0m';
@@ -81,6 +87,12 @@ export default function NowStrip() {
   const currentMinutes = hour * 60 + minute;
   const dayOfWeek = now.getDay();
   const blocks = SCHEDULE[dayOfWeek] || [];
+
+  // Check if currently fasting (Fri/Sat/Sun before 18:00)
+  const isFastingDay = FASTING_DAYS.includes(dayOfWeek);
+  const isFasting = isFastingDay && hour < 18;
+  const fastingEndsAt = 18 * 60; // 18:00
+  const minutesUntilFastEnds = isFasting ? fastingEndsAt - currentMinutes : 0;
 
   // Find current block
   const currentBlock = blocks.find(b => hour >= b.start && hour < b.end);
@@ -152,7 +164,35 @@ export default function NowStrip() {
   const statusLabel = urgency === 'hot' ? 'READY' : urgency === 'overdue' ? 'LATE' : '';
 
   return (
-    <div style={{ padding: '0 16px', marginBottom: 8 }}>
+    <div style={{
+      padding: '0 16px',
+      marginBottom: 8,
+      // Safe area for iPhone notch/Dynamic Island
+      paddingTop: 'env(safe-area-inset-top, 0px)',
+    }}>
+      {/* Fasting indicator - separate from activity blocks */}
+      {isFasting && (
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 8,
+          padding: '6px 12px',
+          marginBottom: 6,
+          background: 'rgba(147,51,234,0.12)',
+          border: '1px solid rgba(147,51,234,0.3)',
+          borderRadius: 8,
+        }}>
+          <span style={{ fontSize: 12 }}>⏱️</span>
+          <span className="font-orbitron" style={{ fontSize: 10, color: 'var(--ng-purple)', letterSpacing: '1px' }}>
+            FASTING
+          </span>
+          <span className="font-mono" style={{ fontSize: 11, color: 'var(--ng-purple)', fontWeight: 600 }}>
+            {formatDuration(minutesUntilFastEnds)} until 18:00
+          </span>
+        </div>
+      )}
+
       {/* Main strip - tappable */}
       <button
         onClick={() => setExpanded(!expanded)}
