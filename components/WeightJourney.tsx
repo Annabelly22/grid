@@ -165,25 +165,27 @@ export default function WeightJourney() {
     return points;
   }, [goal]);
 
-  // Progress calculations
-  const totalToLose = Math.abs(goal.startWeight - goal.goalWeight);
-  const lost = Math.abs(goal.startWeight - goal.currentWeight);
+  // Progress calculations - only calculate if we have valid data
+  const hasValidGoal = goal.startWeight > 0 && goal.goalWeight > 0 && goal.targetDate;
+  const totalToLose = hasValidGoal ? Math.abs(goal.startWeight - goal.goalWeight) : 0;
+  const lost = hasValidGoal ? Math.abs(goal.startWeight - goal.currentWeight) : 0;
   const progressPct = totalToLose > 0 ? Math.min(100, Math.round((lost / totalToLose) * 100)) : 0;
-  const remaining = Math.abs(goal.currentWeight - goal.goalWeight);
+  const remaining = hasValidGoal ? Math.abs(goal.currentWeight - goal.goalWeight) : 0;
   const isLoss = goal.goalWeight < goal.startWeight;
 
   const today = new Date().toISOString().split('T')[0];
-  const daysElapsed = daysBetween(goal.startDate, today);
-  const daysTotal = daysBetween(goal.startDate, goal.targetDate);
+  const daysElapsed = hasValidGoal ? daysBetween(goal.startDate, today) : 0;
+  const daysTotal = hasValidGoal ? daysBetween(goal.startDate, goal.targetDate) : 0;
   const daysRemaining = Math.max(0, daysTotal - daysElapsed);
   const weeksRemaining = Math.round(daysRemaining / 7 * 10) / 10;
 
   // Check if ahead/behind schedule
-  const expectedWeight = goal.startWeight + (goal.weeklyRate * (daysElapsed / 7));
-  const diff = goal.currentWeight - expectedWeight;
+  const expectedWeight = hasValidGoal ? goal.startWeight + (goal.weeklyRate * (daysElapsed / 7)) : 0;
+  const diff = hasValidGoal ? goal.currentWeight - expectedWeight : 0;
   const status = Math.abs(diff) < 0.3 ? 'on-track' : (isLoss ? (diff < 0 ? 'ahead' : 'behind') : (diff > 0 ? 'ahead' : 'behind'));
 
-  if (view === 'setup' || editingSetup || !goal.startWeight) {
+  // Show setup if no valid goal data
+  if (view === 'setup' || editingSetup || !hasValidGoal) {
     return (
       <div>
         <div className="font-orbitron" style={{ fontSize: 8, color: 'var(--ng-cyan)', letterSpacing: '3px', marginBottom: 16 }}>
