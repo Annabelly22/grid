@@ -234,42 +234,31 @@ export const CATEGORY_ICONS: Record<HabitCategory, string> = {
 // ─── DEFAULT DATA ─────────────────────────────────────────────
 // Habits aligned with 2027 goals: $60k saved, 155 lb, VO2 max 40, 24 books, 200 trades, podcast growth
 const DEFAULT_HABITS: Habit[] = [
-  // ═══ MORNING STACK (05:00 - 08:00) ═══
+  // ═══ DAILY CORE ═══
   { id: 'wake_5am', name: 'Wake at 5:00 AM', category: 'mind', icon: '⏰', xpReward: 30, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, identity: 'wakes up early and owns my mornings' },
-  { id: 'water_journal', name: 'Water + 5-min journal', category: 'mind', icon: '💧', xpReward: 20, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, identity: 'hydrates first thing and reflects daily' },
   { id: 'training', name: 'Training session', category: 'body', icon: '🏋️', xpReward: 80, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 6, identity: 'never misses a workout' },
-  { id: 'read_growth', name: 'Read growth book (30 min)', category: 'mind', icon: '📈', xpReward: 40, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, identity: 'reads to grow every single day' },
-
-  // ═══ WORK STACK (08:00 - 17:00) ═══
-  { id: 'trading_session', name: 'Trading session (8:00)', category: 'trade', icon: '📊', xpReward: 50, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, identity: 'shows up for the charts every day' },
-  { id: 'meal_1', name: 'Meal 1 (800-1100 cal)', category: 'body', icon: '🥗', xpReward: 20, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 4, identity: 'fuels my body intentionally' },
-  { id: 'job_applications', name: 'Job applications (Q1)', category: 'build', icon: '💼', xpReward: 60, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 5, identity: 'takes action toward my $45/hr goal' },
-  { id: 'meal_2', name: 'Meal 2 (800-1100 cal)', category: 'body', icon: '🍽️', xpReward: 20, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 4, identity: 'maintains my calorie discipline' },
-  { id: 'project_block', name: 'Project block (2 hrs)', category: 'build', icon: '🔧', xpReward: 50, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, identity: 'does deep work on what matters' },
-
-  // ═══ PODCAST (Goal: 500 → 5000 listeners) ═══
-  { id: 'podcast_script', name: 'Podcast script writing', category: 'build', icon: '✍️', xpReward: 40, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 1, identity: 'creates content that helps others' },
-  { id: 'podcast_record', name: 'Podcast record + edit', category: 'build', icon: '🎙️', xpReward: 60, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 1, identity: 'shows up and ships weekly' },
-  { id: 'podcast_publish', name: 'Publish episode', category: 'build', icon: '🚀', xpReward: 50, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 1, identity: 'consistently delivers value' },
-
-  // ═══ EVENING STACK (17:00 - 21:00) ═══
-  { id: 'dinner', name: 'Dinner (800-1100 cal)', category: 'body', icon: '🍲', xpReward: 20, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, identity: 'eats mindfully and stops when satisfied' },
-  { id: 'family_time', name: 'Family/connection time', category: 'spirit', icon: '👨‍👩‍👧', xpReward: 30, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, identity: 'prioritizes relationships' },
-  { id: 'read_psychology', name: 'Read self-improvement (30 min)', category: 'mind', icon: '📚', xpReward: 40, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, identity: 'invests in my mind daily' },
-  { id: 'log_trades', name: 'Log trades in journal', category: 'trade', icon: '📝', xpReward: 30, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, identity: 'tracks every trade for 200 this year' },
+  { id: 'trading_session', name: 'Trading session', category: 'trade', icon: '📊', xpReward: 50, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, identity: 'shows up for the charts every day' },
+  { id: 'reading', name: 'Read 30 min', category: 'mind', icon: '📚', xpReward: 40, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, identity: 'reads to grow every single day' },
+  { id: 'log_trades', name: 'Log trades', category: 'trade', icon: '📝', xpReward: 30, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, identity: 'tracks every trade for 200 this year' },
+  { id: 'supplements', name: 'Supplements', category: 'recovery', icon: '💊', xpReward: 15, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, identity: 'optimizes my health daily' },
   { id: 'sleep_9pm', name: 'In bed by 21:00', category: 'recovery', icon: '😴', xpReward: 40, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, identity: 'protects my sleep for performance' },
 
-  // ═══ WEEKLY HABITS ═══
-  { id: 'abuja_research', name: 'Abuja land research', category: 'build', icon: '🏗️', xpReward: 50, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 2, identity: 'builds long-term wealth in real estate' },
-  { id: 'sibling_call', name: 'Sibling call', category: 'spirit', icon: '📞', xpReward: 30, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 1, identity: 'stays connected to family' },
-  { id: 'weekly_review', name: 'Weekly review + chart prep', category: 'trade', icon: '📋', xpReward: 40, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 1, identity: 'plans my week like a professional' },
-  { id: 'run_club', name: 'Run Club Abuja', category: 'body', icon: '🏃‍♀️', xpReward: 60, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 1, identity: 'shows up for community fitness' },
-  { id: 'social_event', name: 'Social event/open mic', category: 'spirit', icon: '🎤', xpReward: 40, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 1, identity: 'puts myself out there and connects' },
+  // ═══ WEEKLY BUILD ═══
+  { id: 'job_applications', name: 'Job applications', category: 'build', icon: '💼', xpReward: 60, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 4, identity: 'takes action toward my $45/hr goal' },
+  { id: 'podcast_script', name: 'Podcast script', category: 'build', icon: '✍️', xpReward: 40, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 1, identity: 'creates content that helps others' },
+  { id: 'podcast_record', name: 'Podcast record + edit', category: 'build', icon: '🎙️', xpReward: 60, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 1, identity: 'shows up and ships weekly' },
+  { id: 'podcast_publish', name: 'Publish episode', category: 'build', icon: '🚀', xpReward: 50, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 1, identity: 'consistently delivers value' },
+  { id: 'abuja_research', name: 'Abuja research', category: 'build', icon: '🏗️', xpReward: 50, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 2, identity: 'builds long-term wealth in real estate' },
+  { id: 'weekly_review', name: 'Weekly review', category: 'trade', icon: '📋', xpReward: 40, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 1, identity: 'plans my week like a professional' },
 
-  // ═══ RECOVERY ═══
-  { id: 'water_4l', name: 'Drink 4L water', category: 'recovery', icon: '💧', xpReward: 20, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, identity: 'stays fully hydrated' },
-  { id: 'skincare', name: 'Skincare routine', category: 'recovery', icon: '🧴', xpReward: 15, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, identity: 'takes care of my skin' },
-  { id: 'supplements', name: 'Supplements taken', category: 'recovery', icon: '💊', xpReward: 15, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, identity: 'optimizes my health' },
+  // ═══ WEEKLY BODY ═══
+  { id: 'run_club', name: 'Run Club', category: 'body', icon: '🏃‍♀️', xpReward: 60, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 1, identity: 'shows up for community fitness' },
+  { id: 'fasting_complete', name: 'Fasting completed', category: 'body', icon: '⏱️', xpReward: 50, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 3, identity: 'masters discipline through fasting' },
+
+  // ═══ WEEKLY ANCHOR ═══
+  { id: 'church', name: 'Church', category: 'spirit', icon: '⛪', xpReward: 40, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 1, identity: 'grounds myself spiritually each week' },
+  { id: 'meal_prep', name: 'Meal prep', category: 'body', icon: '🥗', xpReward: 40, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 1, identity: 'sets myself up for the week' },
+  { id: 'site_visit', name: 'Site visit', category: 'build', icon: '🏠', xpReward: 50, streak: 0, completedToday: false, lastCompleted: null, totalCompletions: 0, createdAt: new Date().toISOString(), weeklyCompletions: 0, weeklyTarget: 1, identity: 'takes action on Abuja land goal' },
 ];
 
 const DEFAULT_MISSIONS: Mission[] = [

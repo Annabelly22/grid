@@ -7,8 +7,7 @@ const SCHEDULE: Record<number, { start: number; end: number; label: string }[]> 
     { start: 5, end: 10, label: 'MORNING' },
     { start: 10, end: 13, label: 'CHURCH' },
     { start: 13, end: 17, label: 'MEAL PREP' },
-    { start: 17, end: 18, label: 'SIBLING CALL' },
-    { start: 18, end: 21, label: 'WEEKLY REVIEW' },
+    { start: 17, end: 21, label: 'WEEKLY REVIEW' },
   ],
   1: [ // Monday - Podcast script day
     { start: 5, end: 6, label: 'TRAINING' },
@@ -16,16 +15,15 @@ const SCHEDULE: Record<number, { start: number; end: number; label: string }[]> 
     { start: 8, end: 10, label: 'TRADING' },
     { start: 10, end: 14, label: 'PODCAST SCRIPT' },
     { start: 14, end: 17, label: 'JOB APPS' },
-    { start: 17, end: 18, label: 'DINNER' },
-    { start: 18, end: 21, label: 'LOG TRADES' },
+    { start: 17, end: 21, label: 'LOG TRADES' },
   ],
   2: [ // Tuesday - Job apps + gym intervals
-    { start: 5, end: 8, label: 'READING' },
+    { start: 5, end: 6, label: 'GYM INTERVALS' },
+    { start: 6, end: 8, label: 'READING' },
     { start: 8, end: 10, label: 'TRADING' },
     { start: 10, end: 14, label: 'JOB APPS' },
-    { start: 14, end: 16, label: 'SKILLS' },
-    { start: 16, end: 18, label: 'GYM INTERVALS' },
-    { start: 18, end: 21, label: 'LOG TRADES' },
+    { start: 14, end: 17, label: 'JOB APPS' },
+    { start: 17, end: 21, label: 'LOG TRADES' },
   ],
   3: [ // Wednesday - Podcast record + Run Club
     { start: 5, end: 7, label: 'GYM LOWER' },
@@ -33,8 +31,7 @@ const SCHEDULE: Record<number, { start: number; end: number; label: string }[]> 
     { start: 8, end: 10, label: 'TRADING' },
     { start: 10, end: 14, label: 'PODCAST RECORD' },
     { start: 14, end: 18, label: 'EDIT' },
-    { start: 18, end: 20, label: 'RUN CLUB' },
-    { start: 20, end: 21, label: 'DINNER' },
+    { start: 18, end: 21, label: 'RUN CLUB' },
   ],
   4: [ // Thursday - Abuja research
     { start: 5, end: 6, label: 'CARDIO' },
@@ -42,22 +39,21 @@ const SCHEDULE: Record<number, { start: number; end: number; label: string }[]> 
     { start: 8, end: 10, label: 'TRADING' },
     { start: 10, end: 14, label: 'ABUJA RESEARCH' },
     { start: 14, end: 17, label: 'JOB APPS' },
-    { start: 17, end: 18, label: 'DINNER' },
-    { start: 18, end: 21, label: 'FAMILY CALL' },
+    { start: 17, end: 21, label: 'LOG TRADES' },
   ],
-  5: [ // Friday - Publish + review
+  5: [ // Friday - Publish + fasting
     { start: 5, end: 7, label: 'GYM UPPER' },
     { start: 7, end: 10, label: 'TRADING' },
     { start: 10, end: 14, label: 'PUBLISH POD' },
     { start: 14, end: 18, label: 'TRADE REVIEW' },
-    { start: 18, end: 22, label: 'OPEN MIC' },
+    { start: 18, end: 21, label: 'FREE' },
   ],
-  6: [ // Saturday - Flex + training
+  6: [ // Saturday - Site visit + cardio
     { start: 5, end: 10, label: 'MORNING' },
     { start: 10, end: 14, label: 'SITE VISIT' },
-    { start: 14, end: 16, label: 'FREE' },
+    { start: 14, end: 16, label: 'ABUJA RESEARCH' },
     { start: 16, end: 18, label: 'STEADY CARDIO' },
-    { start: 18, end: 22, label: 'SOCIAL' },
+    { start: 18, end: 21, label: 'FREE' },
   ],
 };
 
