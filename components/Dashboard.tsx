@@ -623,199 +623,70 @@ export default function Dashboard({ profile, habits, onNavigate, onCompleteHabit
         </div>
       </div>
 
-      {/* ── Energy Balance Visual ─────────────────────────── */}
+      {/* ── Energy Balance (Compact) ─────────────────────────── */}
       {(() => {
-        const { bmr, tdee, activityBonus } = calculateEnergy();
+        const { bmr, tdee } = calculateEnergy();
         const intake = cals.intakeKcal;
         const deficit = tdee - intake;
-        const deficitPct = Math.min(100, (deficit / tdee) * 100);
-        const burnedSoFar = Math.round(bmr * (getNowHour() / 24)) + cals.gymKcal + cals.stepKcal;
         const lbsPerWeek = (deficit * 7) / 3500;
-        const isAggressive = deficit > 1000;
-        const isHealthy = deficit >= 300 && deficit <= 750;
 
         return (
-          <div className="px-4 pt-3">
+          <div className="px-4 pt-2">
             <div style={{
-              background: 'linear-gradient(135deg, rgba(0,212,255,0.08), rgba(0,255,65,0.05))',
-              border: '1px solid rgba(0,212,255,0.2)',
-              borderRadius: 14,
-              padding: 16,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '10px 14px',
+              background: 'rgba(0,212,255,0.06)',
+              border: '1px solid rgba(0,212,255,0.15)',
+              borderRadius: 10,
             }}>
-              {/* Header */}
-              <div className="flex items-center justify-between" style={{ marginBottom: 12 }}>
-                <div className="flex items-center gap-2">
-                  <span style={{ fontSize: 16 }}>⚡</span>
-                  <div className="font-orbitron" style={{ fontSize: 10, color: 'var(--ng-cyan)', letterSpacing: '2px' }}>
-                    ENERGY BALANCE
-                  </div>
-                </div>
-                <div className="font-mono" style={{
-                  fontSize: 9,
-                  padding: '3px 8px',
-                  borderRadius: 10,
-                  background: deficit > 0 ? 'rgba(0,255,65,0.15)' : 'rgba(255,71,87,0.15)',
-                  color: deficit > 0 ? 'var(--ng-green)' : 'var(--ng-red)',
-                }}>
-                  {deficit > 0 ? `−${deficit}` : `+${Math.abs(deficit)}`} CAL {deficit > 0 ? 'DEFICIT' : 'SURPLUS'}
-                </div>
-              </div>
-
-              {/* Main burn visualization */}
-              <div style={{ marginBottom: 14 }}>
-                <div className="font-mono" style={{ fontSize: 8, color: 'var(--ng-muted)', marginBottom: 6 }}>
-                  DAILY BURN BREAKDOWN
-                </div>
-
-                {/* Stacked bar */}
-                <div style={{
-                  height: 32,
-                  background: 'var(--ng-bg)',
-                  borderRadius: 8,
-                  overflow: 'hidden',
-                  display: 'flex',
-                  position: 'relative',
-                }}>
-                  {/* BMR - breathing/existing */}
-                  <div style={{
-                    width: `${(bmr / tdee) * 100}%`,
-                    background: 'linear-gradient(90deg, #6366F1, #8B5CF6)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    position: 'relative',
-                  }}>
-                    <span className="font-mono" style={{ fontSize: 9, color: '#fff', fontWeight: 600 }}>
-                      🫀 {bmr}
-                    </span>
-                  </div>
-
-                  {/* Activity bonus */}
-                  <div style={{
-                    width: `${(activityBonus / tdee) * 100}%`,
-                    background: 'linear-gradient(90deg, var(--ng-cyan), var(--ng-green))',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
-                    <span className="font-mono" style={{ fontSize: 9, color: '#000', fontWeight: 600 }}>
-                      🏃 +{activityBonus}
-                    </span>
-                  </div>
-
-                  {/* Intake marker line */}
-                  {intake > 0 && (
-                    <div style={{
-                      position: 'absolute',
-                      left: `${Math.min(100, (intake / tdee) * 100)}%`,
-                      top: 0,
-                      bottom: 0,
-                      width: 3,
-                      background: 'var(--ng-amber)',
-                      boxShadow: '0 0 8px var(--ng-amber)',
-                    }}>
-                      <div style={{
-                        position: 'absolute',
-                        top: -18,
-                        left: '50%',
-                        transform: 'translateX(-50%)',
-                        whiteSpace: 'nowrap',
-                      }}>
-                        <span className="font-mono" style={{ fontSize: 8, color: 'var(--ng-amber)' }}>
-                          🍽️ {intake}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Legend */}
-                <div className="flex justify-between" style={{ marginTop: 8, gap: 8 }}>
-                  <div className="font-mono" style={{ fontSize: 8, color: 'var(--ng-muted)', display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <div style={{ width: 8, height: 8, background: 'linear-gradient(90deg, #6366F1, #8B5CF6)', borderRadius: 2 }} />
-                    BMR (just breathing)
-                  </div>
-                  <div className="font-mono" style={{ fontSize: 8, color: 'var(--ng-muted)', display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <div style={{ width: 8, height: 8, background: 'linear-gradient(90deg, var(--ng-cyan), var(--ng-green))', borderRadius: 2 }} />
-                    Activity
-                  </div>
-                  <div className="font-mono" style={{ fontSize: 8, color: 'var(--ng-muted)', display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <div style={{ width: 8, height: 8, background: 'var(--ng-amber)', borderRadius: 2 }} />
-                    Intake
-                  </div>
-                </div>
-              </div>
-
-              {/* Stats row */}
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(3, 1fr)',
-                gap: 8,
-                marginBottom: 12,
-              }}>
-                <div style={{ textAlign: 'center', padding: '8px 4px', background: 'rgba(99,102,241,0.1)', borderRadius: 8 }}>
-                  <div className="font-orbitron" style={{ fontSize: 14, color: '#8B5CF6' }}>{bmr}</div>
-                  <div className="font-mono" style={{ fontSize: 7, color: 'var(--ng-muted)' }}>BMR/DAY</div>
-                </div>
-                <div style={{ textAlign: 'center', padding: '8px 4px', background: 'rgba(0,212,255,0.1)', borderRadius: 8 }}>
-                  <div className="font-orbitron" style={{ fontSize: 14, color: 'var(--ng-cyan)' }}>{tdee}</div>
+              {/* TDEE */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ fontSize: 12 }}>🔥</span>
+                <div>
+                  <div className="font-orbitron" style={{ fontSize: 12, color: 'var(--ng-cyan)' }}>{tdee}</div>
                   <div className="font-mono" style={{ fontSize: 7, color: 'var(--ng-muted)' }}>TDEE</div>
                 </div>
-                <div style={{ textAlign: 'center', padding: '8px 4px', background: intake > 0 ? 'rgba(255,184,0,0.1)' : 'rgba(0,0,0,0.2)', borderRadius: 8 }}>
-                  <div className="font-orbitron" style={{ fontSize: 14, color: intake > 0 ? 'var(--ng-amber)' : 'var(--ng-muted)' }}>
+              </div>
+
+              {/* Eaten */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ fontSize: 12 }}>🍽️</span>
+                <div>
+                  <div className="font-orbitron" style={{ fontSize: 12, color: intake > 0 ? 'var(--ng-amber)' : 'var(--ng-muted)' }}>
                     {intake > 0 ? intake : '—'}
                   </div>
                   <div className="font-mono" style={{ fontSize: 7, color: 'var(--ng-muted)' }}>EATEN</div>
                 </div>
               </div>
 
-              {/* Progress insight */}
-              {intake > 0 ? (
-                <div style={{
-                  padding: '10px 12px',
-                  background: isAggressive ? 'rgba(255,184,0,0.1)' : isHealthy ? 'rgba(0,255,65,0.1)' : 'rgba(0,212,255,0.1)',
-                  border: `1px solid ${isAggressive ? 'rgba(255,184,0,0.3)' : isHealthy ? 'rgba(0,255,65,0.3)' : 'rgba(0,212,255,0.3)'}`,
-                  borderRadius: 8,
+              {/* Deficit/Surplus */}
+              <div style={{
+                padding: '6px 10px',
+                borderRadius: 8,
+                background: deficit > 0 ? 'rgba(0,255,65,0.12)' : intake > 0 ? 'rgba(255,71,87,0.12)' : 'rgba(0,0,0,0.2)',
+              }}>
+                <div className="font-orbitron" style={{
+                  fontSize: 12,
+                  color: deficit > 0 ? 'var(--ng-green)' : intake > 0 ? 'var(--ng-red)' : 'var(--ng-muted)',
                 }}>
-                  <div className="font-mono" style={{ fontSize: 10, color: 'var(--ng-text)', lineHeight: 1.6 }}>
-                    {deficit > 0 ? (
-                      <>
-                        <span style={{ color: 'var(--ng-green)' }}>↓ {lbsPerWeek.toFixed(1)} lbs/week pace</span>
-                        {isAggressive && (
-                          <span style={{ color: 'var(--ng-amber)' }}> · ⚠️ Aggressive (standard is 1 lb/wk)</span>
-                        )}
-                        {isHealthy && (
-                          <span style={{ color: 'var(--ng-green)' }}> · ✓ Healthy deficit range</span>
-                        )}
-                      </>
-                    ) : (
-                      <span style={{ color: 'var(--ng-red)' }}>
-                        ↑ Surplus — eating above maintenance
-                      </span>
-                    )}
-                  </div>
+                  {intake > 0 ? (deficit > 0 ? `−${deficit}` : `+${Math.abs(deficit)}`) : '—'}
                 </div>
-              ) : (
-                <div style={{
-                  padding: '10px 12px',
-                  background: 'rgba(0,0,0,0.2)',
-                  borderRadius: 8,
-                  textAlign: 'center',
-                }}>
-                  <div className="font-mono" style={{ fontSize: 9, color: 'var(--ng-muted)' }}>
-                    {cals.fastHours > 0 ? (
-                      <>⏱️ Fasting {Math.floor(cals.fastHours)}h — burning {Math.round(cals.fastHours * (bmr/24))} cal so far</>
-                    ) : (
-                      <>Check off meals in MEALS tab to track intake</>
-                    )}
+                <div className="font-mono" style={{ fontSize: 7, color: 'var(--ng-muted)' }}>
+                  {intake > 0 && deficit > 0 ? `↓${lbsPerWeek.toFixed(1)}lb/wk` : 'DEFICIT'}
+                </div>
+              </div>
+
+              {/* Fasting indicator */}
+              {cals.fastHours > 0 && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <span style={{ fontSize: 12 }}>⏱️</span>
+                  <div className="font-orbitron" style={{ fontSize: 12, color: 'var(--ng-purple)' }}>
+                    {Math.floor(cals.fastHours)}h
                   </div>
                 </div>
               )}
-
-              {/* Quick explainer */}
-              <div className="font-mono" style={{ fontSize: 7, color: 'var(--ng-dimmer)', marginTop: 10, textAlign: 'center' }}>
-                BMR = calories burned just existing · TDEE = BMR + movement · Deficit = weight loss
-              </div>
             </div>
           </div>
         );
