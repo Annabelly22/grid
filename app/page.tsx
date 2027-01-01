@@ -11,6 +11,7 @@ import MealPlanTab from '../components/MealPlanTab';
 import StormTab from '../components/StormTab';
 import ErrorBoundary from '../components/ErrorBoundary';
 import LevelUpModal from '../components/LevelUpModal';
+import NowStrip from '../components/NowStrip';
 
 type Tab = 'dashboard' | 'habits' | 'missions' | 'body' | 'coach' | 'profile' | 'meals' | 'storm';
 
@@ -196,6 +197,9 @@ function App() {
             <span className="font-mono" style={{ fontSize: 9, color: 'var(--ng-cyan)' }}>SYNCING</span>
           </div>
         )}
+
+        {/* NOW strip - fixed across ALL tabs (except Storm) per exec function spec */}
+        {!stormActive && <div style={{ paddingTop: 8 }}><NowStrip /></div>}
 
         {tab === 'dashboard' && <Dashboard profile={profile} habits={habits} onNavigate={t => setTab(t as Tab)} onCompleteHabit={handleCompleteHabit} dailyPriorities={dailyPriorities} onSetPriorities={handleSetPriorities} theme={theme} onToggleTheme={handleToggleTheme} achievements={achievements} missions={missions} onUpdateCodename={handleUpdateCodename} onResetData={handleResetData} onCompleteMission={handleCompleteMission} onEnterStormMode={enterStormMode} />}
         {tab === 'habits'    && <HabitsTab habits={habits} onCompleteHabit={handleCompleteHabit} onUncompleteHabit={handleUncompleteHabit} onAddHabit={handleAddHabit} onDeleteHabit={handleDeleteHabit} onEditHabit={handleEditHabit} onToggleFavorite={handleToggleFavorite} onReorderHabits={handleReorderHabits} onLinkHabits={handleLinkHabits} />}
