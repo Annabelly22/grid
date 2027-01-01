@@ -9,7 +9,7 @@ import DailyStack from './DailyStack';
 import HabitHeatmap from './HabitHeatmap';
 import WeeklyScorecard from './WeeklyScorecard';
 
-type HabitEditFields = Pick<Habit, 'name' | 'category' | 'icon' | 'xpReward' | 'weeklyTarget' | 'reminderTime' | 'identity' | 'linkedHabits' | 'stack'>;
+type HabitEditFields = Pick<Habit, 'name' | 'category' | 'icon' | 'xpReward' | 'weeklyTarget' | 'reminderTime' | 'identity' | 'linkedHabits' | 'stack' | 'scheduledTime'>;
 
 type ViewMode = 'stack' | 'list' | 'stats';
 type HabitFilter = 'all' | 'daily' | 'weekly';
@@ -49,6 +49,7 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
   const [identity, setIdentity] = useState('');
   const [weeklyTarget, setWeeklyTarget] = useState<number | undefined>(undefined);
   const [stack, setStack] = useState<HabitStack>('morning');
+  const [scheduledTime, setScheduledTime] = useState<string>('');
 
   const dayOfWeek = new Date().getDay();
 
@@ -76,6 +77,7 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
     setIdentity('');
     setWeeklyTarget(undefined);
     setStack('morning');
+    setScheduledTime('');
     setShowAdd(false);
     setEditingHabit(null);
   };
@@ -90,6 +92,7 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
       identity: identity.trim() || undefined,
       weeklyTarget,
       stack,
+      scheduledTime: scheduledTime || undefined,
     });
     resetForm();
   };
@@ -104,6 +107,7 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
       identity: identity.trim() || undefined,
       weeklyTarget,
       stack,
+      scheduledTime: scheduledTime || undefined,
       reminderTime: editingHabit.reminderTime,
       linkedHabits: editingHabit.linkedHabits,
     });
@@ -119,6 +123,7 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
     setIdentity(habit.identity || '');
     setWeeklyTarget(habit.weeklyTarget);
     setStack(habit.stack || 'morning');
+    setScheduledTime(habit.scheduledTime || '');
     setShowAdd(true);
   };
 
@@ -305,6 +310,37 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* Scheduled time */}
+            <div className="flex items-center gap-3 mb-3">
+              <span className="font-mono" style={{ fontSize: 10, color: 'var(--ng-muted)' }}>Time:</span>
+              <input
+                type="time"
+                className="ng-input"
+                value={scheduledTime}
+                onChange={e => setScheduledTime(e.target.value)}
+                style={{ width: 100, fontSize: 12 }}
+              />
+              {scheduledTime && (
+                <button
+                  onClick={() => setScheduledTime('')}
+                  style={{
+                    padding: '4px 8px',
+                    fontSize: 9,
+                    background: 'transparent',
+                    color: 'var(--ng-red)',
+                    border: '1px solid var(--ng-red)',
+                    borderRadius: 4,
+                    cursor: 'pointer',
+                  }}
+                >
+                  CLEAR
+                </button>
+              )}
+              <span className="font-mono" style={{ fontSize: 9, color: 'var(--ng-dimmer)' }}>
+                {scheduledTime ? 'In today\'s protocol' : 'No time = reserve'}
+              </span>
             </div>
 
             {/* Identity statement */}

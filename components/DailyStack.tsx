@@ -226,18 +226,30 @@ export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props
       }
     }
 
-    // Sort each stack by priority (known habits first, then by name)
-    const sortByPriority = (a: Habit, b: Habit) => {
+    // Sort by: 1) scheduledTime first (protocol), 2) then by priority, 3) then by name
+    const sortByTimeAndPriority = (a: Habit, b: Habit) => {
+      // Habits with scheduled time come first
+      const aHasTime = !!a.scheduledTime;
+      const bHasTime = !!b.scheduledTime;
+      if (aHasTime && !bHasTime) return -1;
+      if (!aHasTime && bHasTime) return 1;
+
+      // If both have time, sort by time
+      if (aHasTime && bHasTime) {
+        return a.scheduledTime!.localeCompare(b.scheduledTime!);
+      }
+
+      // Otherwise sort by priority then name
       const pa = HABIT_PRIORITY[a.id] ?? 50;
       const pb = HABIT_PRIORITY[b.id] ?? 50;
       if (pa !== pb) return pa - pb;
       return a.name.localeCompare(b.name);
     };
 
-    morning.sort(sortByPriority);
-    work.sort(sortByPriority);
-    evening.sort(sortByPriority);
-    weekly.sort(sortByPriority);
+    morning.sort(sortByTimeAndPriority);
+    work.sort(sortByTimeAndPriority);
+    evening.sort(sortByTimeAndPriority);
+    weekly.sort(sortByTimeAndPriority);
     custom.sort((a, b) => a.name.localeCompare(b.name));
 
     return { morning, work, evening, weekly, custom };
@@ -357,6 +369,19 @@ export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props
 
                     {/* Icon */}
                     <span style={{ fontSize: 16, flexShrink: 0 }}>{habit.icon}</span>
+
+                    {/* Scheduled time */}
+                    {habit.scheduledTime && (
+                      <span className="font-mono" style={{
+                        fontSize: 10,
+                        color: 'var(--ng-cyan)',
+                        fontWeight: 600,
+                        flexShrink: 0,
+                        minWidth: 45,
+                      }}>
+                        {habit.scheduledTime}
+                      </span>
+                    )}
 
                     {/* Name and identity */}
                     <div style={{ flex: 1, minWidth: 0 }}>
