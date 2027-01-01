@@ -198,9 +198,8 @@ function App() {
           </div>
         )}
 
-        {/* NOW strip - fixed across ALL tabs (except Storm) per exec function spec */}
-        {/* Extra padding for iPhone notch/Dynamic Island */}
-        {!stormActive && <div style={{ paddingTop: 'max(12px, env(safe-area-inset-top, 12px))' }}><NowStrip /></div>}
+        {/* NOW strip - Hub only */}
+        {tab === 'dashboard' && <div style={{ paddingTop: 'max(12px, env(safe-area-inset-top, 12px))' }}><NowStrip /></div>}
 
         {tab === 'dashboard' && <Dashboard profile={profile} habits={habits} onNavigate={t => setTab(t as Tab)} onCompleteHabit={handleCompleteHabit} dailyPriorities={dailyPriorities} onSetPriorities={handleSetPriorities} theme={theme} onToggleTheme={handleToggleTheme} achievements={achievements} missions={missions} onUpdateCodename={handleUpdateCodename} onResetData={handleResetData} onCompleteMission={handleCompleteMission} onEnterStormMode={enterStormMode} />}
         {tab === 'habits'    && <HabitsTab habits={habits} onCompleteHabit={handleCompleteHabit} onUncompleteHabit={handleUncompleteHabit} onAddHabit={handleAddHabit} onDeleteHabit={handleDeleteHabit} onEditHabit={handleEditHabit} onToggleFavorite={handleToggleFavorite} onReorderHabits={handleReorderHabits} onLinkHabits={handleLinkHabits} />}
