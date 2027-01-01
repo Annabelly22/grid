@@ -9,7 +9,7 @@ import DailyStack from './DailyStack';
 import HabitHeatmap from './HabitHeatmap';
 import WeeklyScorecard from './WeeklyScorecard';
 
-type HabitEditFields = Pick<Habit, 'name' | 'category' | 'icon' | 'xpReward' | 'weeklyTarget' | 'reminderTime' | 'identity' | 'linkedHabits' | 'stack' | 'scheduledTime'>;
+type HabitEditFields = Pick<Habit, 'name' | 'category' | 'icon' | 'xpReward' | 'weeklyTarget' | 'reminderTime' | 'identity' | 'linkedHabits' | 'inProtocol' | 'stack' | 'scheduledTime'>;
 
 type ViewMode = 'stack' | 'list' | 'stats';
 type HabitFilter = 'all' | 'daily' | 'weekly';
@@ -48,6 +48,7 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
   const [xp, setXp] = useState(30);
   const [identity, setIdentity] = useState('');
   const [weeklyTarget, setWeeklyTarget] = useState<number | undefined>(undefined);
+  const [inProtocol, setInProtocol] = useState(true);
   const [stack, setStack] = useState<HabitStack>('morning');
   const [scheduledTime, setScheduledTime] = useState<string>('');
 
@@ -76,6 +77,7 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
     setXp(30);
     setIdentity('');
     setWeeklyTarget(undefined);
+    setInProtocol(true);
     setStack('morning');
     setScheduledTime('');
     setShowAdd(false);
@@ -91,8 +93,9 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
       xpReward: xp,
       identity: identity.trim() || undefined,
       weeklyTarget,
-      stack,
-      scheduledTime: scheduledTime || undefined,
+      inProtocol,
+      stack: inProtocol ? stack : undefined,
+      scheduledTime: inProtocol && scheduledTime ? scheduledTime : undefined,
     });
     resetForm();
   };
@@ -106,8 +109,9 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
       xpReward: xp,
       identity: identity.trim() || undefined,
       weeklyTarget,
-      stack,
-      scheduledTime: scheduledTime || undefined,
+      inProtocol,
+      stack: inProtocol ? stack : undefined,
+      scheduledTime: inProtocol && scheduledTime ? scheduledTime : undefined,
       reminderTime: editingHabit.reminderTime,
       linkedHabits: editingHabit.linkedHabits,
     });
@@ -122,6 +126,7 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
     setXp(habit.xpReward);
     setIdentity(habit.identity || '');
     setWeeklyTarget(habit.weeklyTarget);
+    setInProtocol(habit.inProtocol ?? true);
     setStack(habit.stack || 'morning');
     setScheduledTime(habit.scheduledTime || '');
     setShowAdd(true);
@@ -288,60 +293,102 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
               </div>
             </div>
 
-            {/* Stack selector */}
+            {/* Protocol/Reserve toggle */}
             <div className="flex items-center gap-3 mb-3">
-              <span className="font-mono" style={{ fontSize: 10, color: 'var(--ng-muted)' }}>Stack:</span>
               <div className="flex gap-1">
-                {(['morning', 'work', 'evening', 'weekly'] as HabitStack[]).map(s => (
-                  <button
-                    key={s}
-                    onClick={() => setStack(s)}
-                    style={{
-                      padding: '4px 10px',
-                      fontSize: 9,
-                      border: `1px solid ${stack === s ? 'var(--ng-green)' : 'var(--ng-border)'}`,
-                      background: stack === s ? 'rgba(48,209,88,0.12)' : 'transparent',
-                      color: stack === s ? 'var(--ng-green)' : 'var(--ng-muted)',
-                      borderRadius: 4,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {s === 'morning' ? '🌅 AM' : s === 'work' ? '💼 WORK' : s === 'evening' ? '🌙 PM' : '📅 WEEKLY'}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Scheduled time */}
-            <div className="flex items-center gap-3 mb-3">
-              <span className="font-mono" style={{ fontSize: 10, color: 'var(--ng-muted)' }}>Time:</span>
-              <input
-                type="time"
-                className="ng-input"
-                value={scheduledTime}
-                onChange={e => setScheduledTime(e.target.value)}
-                style={{ width: 100, fontSize: 12 }}
-              />
-              {scheduledTime && (
                 <button
-                  onClick={() => setScheduledTime('')}
+                  onClick={() => setInProtocol(true)}
                   style={{
-                    padding: '4px 8px',
-                    fontSize: 9,
-                    background: 'transparent',
-                    color: 'var(--ng-red)',
-                    border: '1px solid var(--ng-red)',
-                    borderRadius: 4,
+                    padding: '6px 14px',
+                    fontSize: 10,
+                    fontWeight: 600,
+                    border: `1px solid ${inProtocol ? 'var(--ng-green)' : 'var(--ng-border)'}`,
+                    background: inProtocol ? 'var(--ng-green)' : 'transparent',
+                    color: inProtocol ? '#000' : 'var(--ng-muted)',
+                    borderRadius: 6,
                     cursor: 'pointer',
                   }}
                 >
-                  CLEAR
+                  ✓ PROTOCOL
                 </button>
-              )}
+                <button
+                  onClick={() => setInProtocol(false)}
+                  style={{
+                    padding: '6px 14px',
+                    fontSize: 10,
+                    fontWeight: 600,
+                    border: `1px solid ${!inProtocol ? 'var(--ng-amber)' : 'var(--ng-border)'}`,
+                    background: !inProtocol ? 'rgba(255,184,0,0.15)' : 'transparent',
+                    color: !inProtocol ? 'var(--ng-amber)' : 'var(--ng-muted)',
+                    borderRadius: 6,
+                    cursor: 'pointer',
+                  }}
+                >
+                  RESERVE
+                </button>
+              </div>
               <span className="font-mono" style={{ fontSize: 9, color: 'var(--ng-dimmer)' }}>
-                {scheduledTime ? 'In today\'s protocol' : 'No time = reserve'}
+                {inProtocol ? 'Shows in daily stack' : 'Available but not scheduled'}
               </span>
             </div>
+
+            {/* Stack and time - only show if in protocol */}
+            {inProtocol && (
+              <>
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="font-mono" style={{ fontSize: 10, color: 'var(--ng-muted)' }}>Stack:</span>
+                  <div className="flex gap-1">
+                    {(['morning', 'work', 'evening', 'weekly'] as HabitStack[]).map(s => (
+                      <button
+                        key={s}
+                        onClick={() => setStack(s)}
+                        style={{
+                          padding: '4px 10px',
+                          fontSize: 9,
+                          border: `1px solid ${stack === s ? 'var(--ng-cyan)' : 'var(--ng-border)'}`,
+                          background: stack === s ? 'rgba(0,212,255,0.12)' : 'transparent',
+                          color: stack === s ? 'var(--ng-cyan)' : 'var(--ng-muted)',
+                          borderRadius: 4,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {s === 'morning' ? '🌅 AM' : s === 'work' ? '💼 WORK' : s === 'evening' ? '🌙 PM' : '📅 WEEKLY'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="font-mono" style={{ fontSize: 10, color: 'var(--ng-muted)' }}>Time:</span>
+                  <input
+                    type="time"
+                    className="ng-input"
+                    value={scheduledTime}
+                    onChange={e => setScheduledTime(e.target.value)}
+                    style={{ width: 100, fontSize: 12 }}
+                  />
+                  {scheduledTime && (
+                    <button
+                      onClick={() => setScheduledTime('')}
+                      style={{
+                        padding: '4px 8px',
+                        fontSize: 9,
+                        background: 'transparent',
+                        color: 'var(--ng-red)',
+                        border: '1px solid var(--ng-red)',
+                        borderRadius: 4,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      CLEAR
+                    </button>
+                  )}
+                  <span className="font-mono" style={{ fontSize: 9, color: 'var(--ng-dimmer)' }}>
+                    Optional
+                  </span>
+                </div>
+              </>
+            )}
 
             {/* Identity statement */}
             <div className="mb-3">

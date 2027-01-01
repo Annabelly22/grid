@@ -141,19 +141,20 @@ const HABIT_PRIORITY: Record<string, number> = {
 };
 
 export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props) {
-  const [expandedStack, setExpandedStack] = useState<'morning' | 'work' | 'evening' | 'weekly' | 'custom' | null>('morning');
+  const [expandedStack, setExpandedStack] = useState<'morning' | 'work' | 'evening' | 'weekly' | 'reserve' | null>('morning');
   const schedule = DAY_SCHEDULES[dayOfWeek];
   const dayName = DAY_NAMES[dayOfWeek];
   const isFastingDay = dayOfWeek === 0 || dayOfWeek === 5 || dayOfWeek === 6;
   const isRestDay = dayOfWeek === 0;
 
   // Group habits by stack and sort by priority
+  // Only habits with inProtocol !== false appear in stacks (defaults to true)
   const stackedHabits = useMemo(() => {
     const morning: Habit[] = [];
     const work: Habit[] = [];
     const evening: Habit[] = [];
     const weekly: Habit[] = [];
-    const custom: Habit[] = [];
+    const reserve: Habit[] = [];
 
     // Get today's weekly habit IDs
     const todayWeeklyIds = schedule.weeklyHabits || [];
@@ -179,10 +180,15 @@ export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props
       'meal_prep',          // 1x/week (Sun)
       'site_visit',         // 1x/week (Sat)
     ];
-    const allKnownIds = new Set([...morningIds, ...workIds, ...eveningIds, ...weeklyIds]);
 
     for (const h of habits) {
       const id = h.id;
+
+      // If habit is explicitly marked as reserve (inProtocol === false), put in reserve
+      if (h.inProtocol === false) {
+        reserve.push(h);
+        continue;
+      }
 
       // If habit has explicit stack set, use that
       if (h.stack) {
@@ -221,7 +227,8 @@ export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props
         } else if (h.category === 'mind' || h.category === 'spirit') {
           evening.push(h);
         } else {
-          custom.push(h);
+          // Default to morning for uncategorized
+          morning.push(h);
         }
       }
     }
@@ -250,9 +257,9 @@ export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props
     work.sort(sortByTimeAndPriority);
     evening.sort(sortByTimeAndPriority);
     weekly.sort(sortByTimeAndPriority);
-    custom.sort((a, b) => a.name.localeCompare(b.name));
+    reserve.sort((a, b) => a.name.localeCompare(b.name));
 
-    return { morning, work, evening, weekly, custom };
+    return { morning, work, evening, weekly, reserve };
   }, [habits, schedule.weeklyHabits]);
 
   const completedCount = habits.filter(h => h.completedToday).length;
@@ -262,7 +269,7 @@ export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props
   const renderStack = (
     title: string,
     stackHabits: Habit[],
-    stackKey: 'morning' | 'work' | 'evening' | 'weekly' | 'custom',
+    stackKey: 'morning' | 'work' | 'evening' | 'weekly' | 'reserve',
     timeRange: string,
     icon: string
   ) => {
@@ -528,9 +535,9 @@ export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props
         renderStack('WEEKLY', stackedHabits.weekly, 'weekly', 'Complete this week', '📅')
       )}
 
-      {/* Custom Stack - only show if there are custom habits */}
-      {stackedHabits.custom.length > 0 && (
-        renderStack('CUSTOM', stackedHabits.custom, 'custom', 'Your added habits', '✨')
+      {/* Reserve Stack - habits not in today's protocol */}
+      {stackedHabits.reserve.length > 0 && (
+        renderStack('RESERVE', stackedHabits.reserve, 'reserve', 'Available but not scheduled', '📦')
       )}
     </div>
   );

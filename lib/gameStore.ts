@@ -31,8 +31,9 @@ export interface Habit {
   weeklyTarget?: number;      // if set, habit is X-times-per-week (1–7)
   weeklyCompletions: number;  // completions this Mon–Sun week, reset each Monday
   reminderTime?: string;      // HH:MM format, if set shows bell icon and schedules notification
+  inProtocol?: boolean;       // true = in today's protocol, false = reserve
   stack?: HabitStack;         // which stack this habit belongs to (morning/work/evening/weekly)
-  scheduledTime?: string;     // HH:MM format - when to do this habit today (shows in stack)
+  scheduledTime?: string;     // HH:MM format - when to do this habit (optional)
   // Atomic Habits features
   identity?: string;          // "I am the type of person who..." statement
   linkedHabits?: string[];    // IDs of habits that follow this one (habit stacking)
