@@ -29,6 +29,10 @@ export interface Habit {
   weeklyTarget?: number;      // if set, habit is X-times-per-week (1–7)
   weeklyCompletions: number;  // completions this Mon–Sun week, reset each Monday
   reminderTime?: string;      // HH:MM format, if set shows bell icon and schedules notification
+  // Atomic Habits features
+  identity?: string;          // "I am the type of person who..." statement
+  linkedHabits?: string[];    // IDs of habits that follow this one (habit stacking)
+  stackOrder?: number;        // Order in a habit stack chain
 }
 
 export type TradingSession = 'LONDON' | 'ASIAN' | 'NEWYORK';

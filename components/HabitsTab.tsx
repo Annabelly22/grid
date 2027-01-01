@@ -5,10 +5,13 @@ import { SortableContext, verticalListSortingStrategy, useSortable, arrayMove } 
 import { CSS } from '@dnd-kit/utilities';
 import { Habit, HabitCategory, CATEGORY_COLORS, CATEGORY_ICONS } from '../lib/gameStore';
 import { getTodayStr } from '../lib/time';
+import HabitHeatmap from './HabitHeatmap';
+import WeeklyScorecard from './WeeklyScorecard';
+import HabitStackBuilder from './HabitStackBuilder';
 
 const VIEW_KEY = 'grid_habits_view';
 
-type HabitEditFields = Pick<Habit, 'name' | 'category' | 'icon' | 'xpReward' | 'weeklyTarget' | 'reminderTime'>;
+type HabitEditFields = Pick<Habit, 'name' | 'category' | 'icon' | 'xpReward' | 'weeklyTarget' | 'reminderTime' | 'identity' | 'linkedHabits'>;
 
 interface Props {
   habits: Habit[];
@@ -19,6 +22,7 @@ interface Props {
   onEditHabit: (id: string, updates: HabitEditFields) => void;
   onToggleFavorite: (id: string) => void;
   onReorderHabits: (reordered: Habit[]) => void;
+  onLinkHabits?: (habitId: string, linkedHabitIds: string[]) => void;
 }
 
 const PRESET_HABITS = [
@@ -44,10 +48,11 @@ const CATEGORY_OPTIONS: { value: HabitCategory; label: string }[] = [
   { value: 'recovery', label: '🌙 RECOVERY' },
 ];
 
-export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, onAddHabit, onDeleteHabit, onEditHabit, onToggleFavorite, onReorderHabits }: Props) {
+export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, onAddHabit, onDeleteHabit, onEditHabit, onToggleFavorite, onReorderHabits, onLinkHabits }: Props) {
   const [showAdd,       setShowAdd]       = useState(false);
   const [showPresets,   setShowPresets]   = useState(false);
   const [showCompleted, setShowCompleted] = useState(false);
+  const [showInsights,  setShowInsights]  = useState(false);
   const [name,     setName]     = useState('');
   const [category, setCategory] = useState<HabitCategory>('body');
   const [icon,     setIcon]     = useState('⚡');
@@ -130,6 +135,7 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
               <button onClick={() => changeView('grid')}
                 style={{ padding: '6px 10px', fontSize: 13, background: viewMode === 'grid' ? 'rgba(100,210,255,0.12)' : 'transparent', color: viewMode === 'grid' ? 'var(--ng-cyan)' : 'var(--ng-muted)', border: 'none', cursor: 'pointer', borderLeft: '0.5px solid var(--ng-border)' }}>⊞</button>
             </div>
+            <button onClick={() => setShowInsights(!showInsights)} className="font-orbitron" style={{ padding: '7px 12px', fontSize: 10, border: `1px solid ${showInsights ? 'var(--ng-purple)' : 'var(--ng-border)'}`, color: showInsights ? 'var(--ng-purple)' : 'var(--ng-muted)', background: showInsights ? 'rgba(191,0,255,0.1)' : 'transparent', borderRadius: 8, cursor: 'pointer', letterSpacing: '1px' }}>INSIGHTS</button>
             <button onClick={() => setShowPresets(!showPresets)} className="btn-green" style={{ padding: '7px 12px', fontSize: 12 }}>PRESETS</button>
             <button onClick={() => setShowAdd(!showAdd)} className="btn-green" style={{ padding: '7px 12px', fontSize: 12 }}>+ ADD</button>
             <button onClick={() => setMenuOpen(true)}
@@ -141,6 +147,23 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
       </div>
 
       <div className="px-4 pt-4">
+
+        {/* Atomic Habits Insights Panel */}
+        {showInsights && (
+          <div className="mb-4">
+            <div className="mb-4">
+              <HabitHeatmap />
+            </div>
+            <div className="mb-4">
+              <WeeklyScorecard habits={habits} />
+            </div>
+            {onLinkHabits && (
+              <div className="mb-4">
+                <HabitStackBuilder habits={habits} onLinkHabits={onLinkHabits} />
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Presets panel */}
         {showPresets && (
@@ -351,6 +374,7 @@ function HabitCard({ habit, onComplete, onUncomplete, onDelete, onEdit, onToggle
   const [editWeeklyTarget, setEditWeeklyTarget] = useState(habit.weeklyTarget || 3);
   const [editReminderEnabled, setEditReminderEnabled] = useState(!!habit.reminderTime);
   const [editReminderTime, setEditReminderTime] = useState(habit.reminderTime || '09:00');
+  const [editIdentity, setEditIdentity] = useState(habit.identity || '');
   const color = CATEGORY_COLORS[habit.category];
 
   const handleSaveEdit = () => {
@@ -362,6 +386,8 @@ function HabitCard({ habit, onComplete, onUncomplete, onDelete, onEdit, onToggle
       xpReward: editXp,
       weeklyTarget: editWeeklyMode ? editWeeklyTarget : undefined,
       reminderTime: editReminderEnabled ? editReminderTime : undefined,
+      identity: editIdentity.trim() || undefined,
+      linkedHabits: habit.linkedHabits,
     });
     setShowEdit(false);
     setMenuOpen(false);
@@ -376,6 +402,7 @@ function HabitCard({ habit, onComplete, onUncomplete, onDelete, onEdit, onToggle
     setEditWeeklyTarget(habit.weeklyTarget || 3);
     setEditReminderEnabled(!!habit.reminderTime);
     setEditReminderTime(habit.reminderTime || '09:00');
+    setEditIdentity(habit.identity || '');
     setShowDelete(false);
     setShowEdit(true);
     setMenuOpen(false);
@@ -447,12 +474,25 @@ function HabitCard({ habit, onComplete, onUncomplete, onDelete, onEdit, onToggle
 
       {/* Context menu */}
       {menuOpen && !showEdit && !showDelete && (
-        <div className="px-3 pb-3 flex gap-2" style={{ borderTop: '1px solid var(--ng-border)' }}>
-          <div className="font-mono pt-2 flex-1" style={{ fontSize: 10, color: 'var(--ng-muted)' }}>
-            {habit.totalCompletions} total · created {new Date(habit.createdAt).toLocaleDateString()}
+        <div className="px-3 pb-3" style={{ borderTop: '1px solid var(--ng-border)' }}>
+          {/* Identity statement - shown automatically when expanded */}
+          {habit.identity && (
+            <div style={{ padding: '10px 12px', marginTop: 8, marginBottom: 8, background: 'rgba(191,0,255,0.08)', borderRadius: 8, border: '1px solid rgba(191,0,255,0.2)' }}>
+              <div className="font-orbitron mb-1" style={{ fontSize: 8, color: 'var(--ng-purple)', letterSpacing: '1px' }}>
+                IDENTITY
+              </div>
+              <div className="font-mono" style={{ fontSize: 11, color: 'var(--ng-text)', fontStyle: 'italic' }}>
+                "I am the type of person who {habit.identity}"
+              </div>
+            </div>
+          )}
+          <div className="flex gap-2">
+            <div className="font-mono pt-2 flex-1" style={{ fontSize: 10, color: 'var(--ng-muted)' }}>
+              {habit.totalCompletions} total · created {new Date(habit.createdAt).toLocaleDateString()}
+            </div>
+            <button onClick={openEdit} style={{ marginTop: 8, padding: '6px 14px', fontSize: 10, fontWeight: 600, border: '1px solid var(--ng-cyan)', color: 'var(--ng-cyan)', background: 'transparent', borderRadius: 8, cursor: 'pointer', fontFamily: 'inherit', letterSpacing: '1px' }}>EDIT</button>
+            <button onClick={() => { setShowDelete(true); setMenuOpen(false); }} className="btn-red" style={{ marginTop: 8 }}>DELETE</button>
           </div>
-          <button onClick={openEdit} style={{ marginTop: 8, padding: '6px 14px', fontSize: 10, fontWeight: 600, border: '1px solid var(--ng-cyan)', color: 'var(--ng-cyan)', background: 'transparent', borderRadius: 8, cursor: 'pointer', fontFamily: 'inherit', letterSpacing: '1px' }}>EDIT</button>
-          <button onClick={() => { setShowDelete(true); setMenuOpen(false); }} className="btn-red" style={{ marginTop: 8 }}>DELETE</button>
         </div>
       )}
 
@@ -504,6 +544,22 @@ function HabitCard({ habit, onComplete, onUncomplete, onDelete, onEdit, onToggle
             {editReminderEnabled && (
               <input type="time" className="ng-input" style={{ width: 90, fontSize: 11, padding: '4px 8px' }} value={editReminderTime} onChange={e => setEditReminderTime(e.target.value)} />
             )}
+          </div>
+          {/* Identity statement */}
+          <div className="mb-3">
+            <div className="font-orbitron mb-1" style={{ fontSize: 8, color: 'var(--ng-purple)', letterSpacing: '1px' }}>
+              IDENTITY STATEMENT
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="font-mono" style={{ fontSize: 10, color: 'var(--ng-muted)', whiteSpace: 'nowrap' }}>I am the type of person who</span>
+              <input
+                className="ng-input flex-1"
+                placeholder="exercises daily..."
+                value={editIdentity}
+                onChange={e => setEditIdentity(e.target.value)}
+                style={{ fontSize: 11 }}
+              />
+            </div>
           </div>
           <div className="flex gap-2">
             <button onClick={handleSaveEdit} className="btn-green-solid" style={{ flex: 1, padding: '8px' }}>SAVE</button>

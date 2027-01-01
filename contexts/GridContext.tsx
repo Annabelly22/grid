@@ -7,6 +7,7 @@ import {
   loadMissions, saveMissions, loadAchievements, saveAchievements,
   loadTradeJournal,
   checkAchievements,
+  getLevel,
 } from '../lib/gameStore';
 import { Storage } from '../lib/storage';
 import { getCyclePhase, CYCLE_PHASES, CyclePhase } from '../lib/supplementData';
@@ -17,6 +18,7 @@ export type Tab = 'dashboard' | 'habits' | 'missions' | 'body' | 'coach' | 'prof
 
 interface AchievementToast { achievement: Achievement; id: number; }
 interface XPPopup { amount: number; id: number; }
+interface LevelUpEvent { newLevel: number; id: number; }
 
 export interface PhaseChange { from: CyclePhase; to: CyclePhase; }
 
@@ -32,6 +34,7 @@ interface GridContextValue {
   theme: 'dark' | 'light';
   toasts: AchievementToast[];
   xpPopups: XPPopup[];
+  levelUpEvent: LevelUpEvent | null;
   mounted: boolean;
   onboarded: boolean;
   onboardName: string;
@@ -49,7 +52,9 @@ interface GridContextValue {
   handleUncompleteHabit: (id: string) => void;
   handleAddHabit: (data: Omit<Habit, 'id' | 'streak' | 'completedToday' | 'lastCompleted' | 'totalCompletions' | 'createdAt' | 'weeklyCompletions'>) => void;
   handleDeleteHabit: (id: string) => void;
-  handleEditHabit: (id: string, updates: Pick<Habit, 'name' | 'category' | 'icon' | 'xpReward' | 'weeklyTarget' | 'reminderTime'>) => void;
+  handleEditHabit: (id: string, updates: Pick<Habit, 'name' | 'category' | 'icon' | 'xpReward' | 'weeklyTarget' | 'reminderTime' | 'identity' | 'linkedHabits'>) => void;
+  handleLinkHabits: (habitId: string, linkedHabitIds: string[]) => void;
+  clearLevelUp: () => void;
   handleToggleFavorite: (id: string) => void;
   handleReorderHabits: (reordered: Habit[]) => void;
   handleCompleteMission: (id: string) => void;
@@ -120,6 +125,7 @@ export function GridProvider({ children }: { children: ReactNode }) {
   const [isSyncing, setIsSyncing] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<{ habit: Habit; timeout: number } | null>(null);
   const [stormActive, setStormActive] = useState(false);
+  const [levelUpEvent, setLevelUpEvent] = useState<LevelUpEvent | null>(null);
 
   // Ref to always have latest trades for sync (since trades are in IndexedDB, not localStorage)
   const tradesRef = useRef<TradeSession[]>([]);
@@ -487,10 +493,18 @@ export function GridProvider({ children }: { children: ReactNode }) {
 
   const awardXP = useCallback((amount: number, p: UserProfile, h: Habit[], a: Achievement[]) => {
     addXPPopup(amount);
+    const oldLevel = getLevel(p.xp).level;
     const working: UserProfile = { ...p, xp: p.xp + amount };
     const { updated: newAch, newlyUnlocked } = checkAchievements(working, h, a);
     const bonus = newlyUnlocked.reduce((s, a) => s + a.xpReward, 0);
     const final: UserProfile = { ...working, xp: working.xp + bonus };
+    const newLevel = getLevel(final.xp).level;
+
+    // Check for level up
+    if (newLevel > oldLevel) {
+      setLevelUpEvent({ newLevel, id: Date.now() });
+    }
+
     saveProfile(final); setProfile(final);
     if (newlyUnlocked.length > 0) {
       saveAchievements(newAch); setAchievements(newAch);
@@ -611,7 +625,7 @@ export function GridProvider({ children }: { children: ReactNode }) {
     setPendingDelete(null);
   };
 
-  const handleEditHabit = (id: string, updates: Pick<Habit, 'name' | 'category' | 'icon' | 'xpReward' | 'weeklyTarget' | 'reminderTime'>) => {
+  const handleEditHabit = (id: string, updates: Pick<Habit, 'name' | 'category' | 'icon' | 'xpReward' | 'weeklyTarget' | 'reminderTime' | 'identity' | 'linkedHabits'>) => {
     const updated = habits.map(h => h.id === id ? { ...h, ...updates } : h);
     saveHabits(updated); setHabits(updated);
     // Reschedule notifications with updated reminder times
@@ -620,6 +634,14 @@ export function GridProvider({ children }: { children: ReactNode }) {
     }
     triggerSync();
   };
+
+  const handleLinkHabits = (habitId: string, linkedHabitIds: string[]) => {
+    const updated = habits.map(h => h.id === habitId ? { ...h, linkedHabits: linkedHabitIds } : h);
+    saveHabits(updated); setHabits(updated);
+    triggerSync();
+  };
+
+  const clearLevelUp = () => setLevelUpEvent(null);
 
   const handleCompleteMission = (id: string) => {
     if (!profile) return;
@@ -744,13 +766,13 @@ export function GridProvider({ children }: { children: ReactNode }) {
   return (
     <GridContext.Provider value={{
       profile, habits, missions, achievements, tradeJournal, dailyPriorities,
-      tab, theme, toasts, xpPopups, mounted, onboarded, onboardName, phaseChange,
+      tab, theme, toasts, xpPopups, levelUpEvent, mounted, onboarded, onboardName, phaseChange,
       isSyncing, pendingDelete, stormActive,
       setTab, setOnboardName, clearPhaseChange,
       handleOnboard, handleCompleteHabit, handleUncompleteHabit,
       handleAddHabit, handleDeleteHabit, handleEditHabit, handleCompleteMission,
       handleFocusMinutes, handleToggleTheme, handleUpdateCodename, handleResetData,
-      handleToggleFavorite, handleReorderHabits,
+      handleToggleFavorite, handleReorderHabits, handleLinkHabits, clearLevelUp,
       handleLogTrade, handleUpdateTrade, handleDeleteTradeSession, handleSetPriorities, handleSetCycleStart,
       undoDelete,
       syncNow: triggerSync,

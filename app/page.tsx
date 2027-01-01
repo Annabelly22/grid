@@ -10,6 +10,7 @@ import ProfileTab from '../components/ProfileTab';
 import MealPlanTab from '../components/MealPlanTab';
 import StormTab from '../components/StormTab';
 import ErrorBoundary from '../components/ErrorBoundary';
+import LevelUpModal from '../components/LevelUpModal';
 
 type Tab = 'dashboard' | 'habits' | 'missions' | 'body' | 'coach' | 'profile' | 'meals' | 'storm';
 
@@ -32,12 +33,12 @@ const STORM_NAV: { id: Tab; icon: string; label: string }[] = [
 function App() {
   const {
     tab, setTab, profile, habits, missions, achievements, tradeJournal, dailyPriorities,
-    theme, toasts, xpPopups, mounted, onboarded, onboardName,
+    theme, toasts, xpPopups, levelUpEvent, mounted, onboarded, onboardName,
     isSyncing, pendingDelete, undoDelete, stormActive,
     setOnboardName, handleOnboard, handleCompleteHabit, handleUncompleteHabit,
     handleAddHabit, handleDeleteHabit, handleEditHabit, handleCompleteMission,
     handleFocusMinutes, handleToggleTheme, handleUpdateCodename, handleResetData,
-    handleToggleFavorite, handleReorderHabits,
+    handleToggleFavorite, handleReorderHabits, handleLinkHabits, clearLevelUp,
     handleLogTrade, handleUpdateTrade, handleDeleteTradeSession, handleSetPriorities,
     enterStormMode, exitStormMode, syncNow,
   } = useGridContext();
@@ -165,6 +166,11 @@ function App() {
             </div>
           )}
         </div>
+        {/* Level Up Modal */}
+        {levelUpEvent && (
+          <LevelUpModal newLevel={levelUpEvent.newLevel} onClose={clearLevelUp} />
+        )}
+
         {/* Sync indicator */}
         {isSyncing && (
           <div style={{
@@ -192,7 +198,7 @@ function App() {
         )}
 
         {tab === 'dashboard' && <Dashboard profile={profile} habits={habits} onNavigate={t => setTab(t as Tab)} onCompleteHabit={handleCompleteHabit} dailyPriorities={dailyPriorities} onSetPriorities={handleSetPriorities} theme={theme} onToggleTheme={handleToggleTheme} achievements={achievements} missions={missions} onUpdateCodename={handleUpdateCodename} onResetData={handleResetData} onCompleteMission={handleCompleteMission} onEnterStormMode={enterStormMode} />}
-        {tab === 'habits'    && <HabitsTab habits={habits} onCompleteHabit={handleCompleteHabit} onUncompleteHabit={handleUncompleteHabit} onAddHabit={handleAddHabit} onDeleteHabit={handleDeleteHabit} onEditHabit={handleEditHabit} onToggleFavorite={handleToggleFavorite} onReorderHabits={handleReorderHabits} />}
+        {tab === 'habits'    && <HabitsTab habits={habits} onCompleteHabit={handleCompleteHabit} onUncompleteHabit={handleUncompleteHabit} onAddHabit={handleAddHabit} onDeleteHabit={handleDeleteHabit} onEditHabit={handleEditHabit} onToggleFavorite={handleToggleFavorite} onReorderHabits={handleReorderHabits} onLinkHabits={handleLinkHabits} />}
         {tab === 'body'      && <BodyTab onNavigateToHabits={() => setTab('habits')} />}
         {tab === 'coach'     && <CoachTab profile={profile} habits={habits} onFocusMinutes={handleFocusMinutes} tradeJournal={tradeJournal} onLogTrade={handleLogTrade} onUpdateTrade={handleUpdateTrade} onDeleteTradeSession={handleDeleteTradeSession} />}
         {tab === 'profile'   && <ProfileTab profile={profile} habits={habits} achievements={achievements} missions={missions} theme={theme} onUpdateCodename={handleUpdateCodename} onToggleTheme={handleToggleTheme} onResetData={handleResetData} onCompleteMission={handleCompleteMission} />}
