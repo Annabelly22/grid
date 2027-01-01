@@ -3,13 +3,13 @@ import { useState, useMemo } from 'react';
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy, useSortable, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Habit, HabitCategory, CATEGORY_COLORS } from '../lib/gameStore';
+import { Habit, HabitCategory, HabitStack, CATEGORY_COLORS } from '../lib/gameStore';
 import { getTodayStr } from '../lib/time';
 import DailyStack from './DailyStack';
 import HabitHeatmap from './HabitHeatmap';
 import WeeklyScorecard from './WeeklyScorecard';
 
-type HabitEditFields = Pick<Habit, 'name' | 'category' | 'icon' | 'xpReward' | 'weeklyTarget' | 'reminderTime' | 'identity' | 'linkedHabits'>;
+type HabitEditFields = Pick<Habit, 'name' | 'category' | 'icon' | 'xpReward' | 'weeklyTarget' | 'reminderTime' | 'identity' | 'linkedHabits' | 'stack'>;
 
 type ViewMode = 'stack' | 'list' | 'stats';
 type HabitFilter = 'all' | 'daily' | 'weekly';
@@ -48,6 +48,7 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
   const [xp, setXp] = useState(30);
   const [identity, setIdentity] = useState('');
   const [weeklyTarget, setWeeklyTarget] = useState<number | undefined>(undefined);
+  const [stack, setStack] = useState<HabitStack>('morning');
 
   const dayOfWeek = new Date().getDay();
 
@@ -74,6 +75,7 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
     setXp(30);
     setIdentity('');
     setWeeklyTarget(undefined);
+    setStack('morning');
     setShowAdd(false);
     setEditingHabit(null);
   };
@@ -87,6 +89,7 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
       xpReward: xp,
       identity: identity.trim() || undefined,
       weeklyTarget,
+      stack,
     });
     resetForm();
   };
@@ -100,6 +103,7 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
       xpReward: xp,
       identity: identity.trim() || undefined,
       weeklyTarget,
+      stack,
       reminderTime: editingHabit.reminderTime,
       linkedHabits: editingHabit.linkedHabits,
     });
@@ -114,6 +118,7 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
     setXp(habit.xpReward);
     setIdentity(habit.identity || '');
     setWeeklyTarget(habit.weeklyTarget);
+    setStack(habit.stack || 'morning');
     setShowAdd(true);
   };
 
@@ -273,6 +278,30 @@ export default function HabitsTab({ habits, onCompleteHabit, onUncompleteHabit, 
                     }}
                   >
                     {t ?? 'Daily'}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Stack selector */}
+            <div className="flex items-center gap-3 mb-3">
+              <span className="font-mono" style={{ fontSize: 10, color: 'var(--ng-muted)' }}>Stack:</span>
+              <div className="flex gap-1">
+                {(['morning', 'work', 'evening', 'weekly'] as HabitStack[]).map(s => (
+                  <button
+                    key={s}
+                    onClick={() => setStack(s)}
+                    style={{
+                      padding: '4px 10px',
+                      fontSize: 9,
+                      border: `1px solid ${stack === s ? 'var(--ng-green)' : 'var(--ng-border)'}`,
+                      background: stack === s ? 'rgba(48,209,88,0.12)' : 'transparent',
+                      color: stack === s ? 'var(--ng-green)' : 'var(--ng-muted)',
+                      borderRadius: 4,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {s === 'morning' ? '🌅 AM' : s === 'work' ? '💼 WORK' : s === 'evening' ? '🌙 PM' : '📅 WEEKLY'}
                   </button>
                 ))}
               </div>

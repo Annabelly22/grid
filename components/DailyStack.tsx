@@ -184,7 +184,24 @@ export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props
     for (const h of habits) {
       const id = h.id;
 
-      // Check if weekly habit due today
+      // If habit has explicit stack set, use that
+      if (h.stack) {
+        if (h.stack === 'weekly' && todayWeeklyIds.includes(id)) {
+          // Weekly habit due today
+          weekly.push(h);
+        } else if (h.stack === 'morning') {
+          morning.push(h);
+        } else if (h.stack === 'work') {
+          work.push(h);
+        } else if (h.stack === 'evening') {
+          evening.push(h);
+        } else if (h.stack === 'weekly') {
+          weekly.push(h);
+        }
+        continue;
+      }
+
+      // Fallback: use hardcoded IDs for default habits
       if (todayWeeklyIds.includes(id)) {
         weekly.push(h);
       } else if (morningIds.includes(id)) {
@@ -196,18 +213,14 @@ export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props
       } else if (weeklyIds.includes(id)) {
         weekly.push(h);
       } else {
-        // Custom/unknown habits - categorize by category or put in custom stack
+        // Unknown habits - categorize by category
         if (h.category === 'body' || h.category === 'recovery') {
-          // Body/recovery habits go to morning
           morning.push(h);
         } else if (h.category === 'trade' || h.category === 'build') {
-          // Trade/build habits go to work
           work.push(h);
         } else if (h.category === 'mind' || h.category === 'spirit') {
-          // Mind/spirit habits go to evening
           evening.push(h);
         } else {
-          // Everything else goes to custom
           custom.push(h);
         }
       }
