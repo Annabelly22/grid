@@ -16,9 +16,10 @@ import GymProgram         from './GymProgram';
 import MonthLog           from './MonthLog';
 import CalisthenicsTab    from './CalisthenicsTab';
 import KBTrainingTab      from './KBTrainingTab';
+import WeightJourney      from './WeightJourney';
 
 const STEPS_GOAL = 10000;
-type SubTab = 'home' | 'stack' | 'cycle' | 'fast' | 'log' | 'tea' | 'move' | 'gym' | 'cart' | 'metab' | 'cali' | 'kb';
+type SubTab = 'home' | 'stack' | 'cycle' | 'fast' | 'log' | 'tea' | 'move' | 'gym' | 'cart' | 'metab' | 'cali' | 'kb' | 'scale';
 
 interface MetabSupp {
   rank: number; name: string; dose: string; timing: string;
@@ -602,6 +603,7 @@ export default function BodyTab({ onNavigateToHabits }: BodyTabProps) {
   const movements = getMovementsForContext(phase, effectiveEnergyLevel);
 
   const SUB_TABS = [
+    { id: 'scale' as SubTab, label: 'SCALE',  icon: '⚖️', color: '#00D4FF',          desc: 'Weight journey & timeline'          },
     { id: 'cali'  as SubTab, label: 'CALISTHENICS', icon: '⊛',  color: 'var(--ng-purple)', desc: 'Bodyweight skill progression system' },
     { id: 'kb'    as SubTab, label: 'KB + DB',      icon: '◉',  color: 'var(--ng-cyan)',   desc: 'Kettlebell & dumbbell training system' },
     { id: 'stack' as SubTab, label: 'STACK',  icon: '◆',  color: 'var(--ng-green)',  desc: 'Phase-synced supplement protocol'   },
@@ -713,7 +715,7 @@ export default function BodyTab({ onNavigateToHabits }: BodyTabProps) {
 
         {/* ═══ HOME GRID ═══════════════════════════════════════ */}
         {subTab === 'home' && (() => {
-          const DAILY_IDS: SubTab[] = ['cali', 'kb', 'gym', 'log', 'fast', 'move'];
+          const DAILY_IDS: SubTab[] = ['scale', 'cali', 'kb', 'gym', 'log', 'fast', 'move'];
           const REF_IDS:   SubTab[] = ['stack', 'cycle', 'tea', 'metab', 'cart'];
           const dailyTabs = DAILY_IDS.map(id => SUB_TABS.find(t => t.id === id)!).filter(Boolean);
           const refTabs   = REF_IDS.map(id => SUB_TABS.find(t => t.id === id)!).filter(Boolean);
@@ -1433,6 +1435,11 @@ export default function BodyTab({ onNavigateToHabits }: BodyTabProps) {
             </div>
             <GymProgram />
           </>
+        )}
+
+        {/* ═══ SCALE ════════════════════════════════════════════ */}
+        {subTab === 'scale' && (
+          <WeightJourney />
         )}
 
         {/* ═══ CALI ═════════════════════════════════════════════ */}
