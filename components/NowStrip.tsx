@@ -1,62 +1,63 @@
 'use client';
 import { useState, useEffect } from 'react';
 
-// Schedule blocks per day of week - activity blocks only, fasting is separate
+// Schedule blocks per day of week - specific activities from 2027 goals
 const SCHEDULE: Record<number, { start: number; end: number; label: string }[]> = {
-  0: [ // Sunday - Rest day
+  0: [ // Sunday - Rest + prep
     { start: 5, end: 10, label: 'MORNING' },
-    { start: 10, end: 14, label: 'CHURCH' },
-    { start: 14, end: 18, label: 'MEAL PREP' },
-    { start: 18, end: 21, label: 'EVENING' },
+    { start: 10, end: 13, label: 'CHURCH' },
+    { start: 13, end: 17, label: 'MEAL PREP' },
+    { start: 17, end: 18, label: 'SIBLING CALL' },
+    { start: 18, end: 21, label: 'WEEKLY REVIEW' },
   ],
-  1: [ // Monday
+  1: [ // Monday - Podcast script day
     { start: 5, end: 6, label: 'TRAINING' },
-    { start: 6, end: 8, label: 'MORNING' },
-    { start: 8, end: 12, label: 'DEEP WORK' },
-    { start: 12, end: 14, label: 'MIDDAY' },
-    { start: 14, end: 17, label: 'PROJECT' },
+    { start: 6, end: 8, label: 'READING' },
+    { start: 8, end: 10, label: 'TRADING' },
+    { start: 10, end: 14, label: 'PODCAST SCRIPT' },
+    { start: 14, end: 17, label: 'JOB APPS' },
     { start: 17, end: 18, label: 'DINNER' },
-    { start: 18, end: 21, label: 'EVENING' },
+    { start: 18, end: 21, label: 'LOG TRADES' },
   ],
-  2: [ // Tuesday
-    { start: 5, end: 8, label: 'MORNING' },
-    { start: 8, end: 12, label: 'DEEP WORK' },
-    { start: 12, end: 14, label: 'MIDDAY' },
-    { start: 14, end: 16, label: 'PROJECT' },
-    { start: 16, end: 18, label: 'GYM' },
-    { start: 18, end: 21, label: 'EVENING' },
+  2: [ // Tuesday - Job apps + gym intervals
+    { start: 5, end: 8, label: 'READING' },
+    { start: 8, end: 10, label: 'TRADING' },
+    { start: 10, end: 14, label: 'JOB APPS' },
+    { start: 14, end: 16, label: 'SKILLS' },
+    { start: 16, end: 18, label: 'GYM INTERVALS' },
+    { start: 18, end: 21, label: 'LOG TRADES' },
   ],
-  3: [ // Wednesday
-    { start: 5, end: 7, label: 'GYM' },
-    { start: 7, end: 8, label: 'MORNING' },
-    { start: 8, end: 12, label: 'DEEP WORK' },
-    { start: 12, end: 14, label: 'MIDDAY' },
-    { start: 14, end: 18, label: 'PROJECT' },
+  3: [ // Wednesday - Podcast record + Run Club
+    { start: 5, end: 7, label: 'GYM LOWER' },
+    { start: 7, end: 8, label: 'READING' },
+    { start: 8, end: 10, label: 'TRADING' },
+    { start: 10, end: 14, label: 'PODCAST RECORD' },
+    { start: 14, end: 18, label: 'EDIT' },
     { start: 18, end: 20, label: 'RUN CLUB' },
-    { start: 20, end: 21, label: 'EVENING' },
+    { start: 20, end: 21, label: 'DINNER' },
   ],
-  4: [ // Thursday
-    { start: 5, end: 6, label: 'TRAINING' },
-    { start: 6, end: 8, label: 'MORNING' },
-    { start: 8, end: 12, label: 'DEEP WORK' },
-    { start: 12, end: 14, label: 'MIDDAY' },
-    { start: 14, end: 17, label: 'PROJECT' },
+  4: [ // Thursday - Abuja research
+    { start: 5, end: 6, label: 'CARDIO' },
+    { start: 6, end: 8, label: 'READING' },
+    { start: 8, end: 10, label: 'TRADING' },
+    { start: 10, end: 14, label: 'ABUJA RESEARCH' },
+    { start: 14, end: 17, label: 'JOB APPS' },
     { start: 17, end: 18, label: 'DINNER' },
-    { start: 18, end: 21, label: 'EVENING' },
+    { start: 18, end: 21, label: 'FAMILY CALL' },
   ],
-  5: [ // Friday - 20:4 fast but still has activities
-    { start: 5, end: 7, label: 'GYM' },
-    { start: 7, end: 12, label: 'DEEP WORK' },
-    { start: 12, end: 15, label: 'PROJECT' },
-    { start: 15, end: 18, label: 'REVIEW' },
-    { start: 18, end: 22, label: 'EVENING' },
+  5: [ // Friday - Publish + review
+    { start: 5, end: 7, label: 'GYM UPPER' },
+    { start: 7, end: 10, label: 'TRADING' },
+    { start: 10, end: 14, label: 'PUBLISH POD' },
+    { start: 14, end: 18, label: 'TRADE REVIEW' },
+    { start: 18, end: 22, label: 'OPEN MIC' },
   ],
-  6: [ // Saturday - 20:4 fast but still has activities
+  6: [ // Saturday - Flex + training
     { start: 5, end: 10, label: 'MORNING' },
-    { start: 10, end: 14, label: 'ERRANDS' },
+    { start: 10, end: 14, label: 'SITE VISIT' },
     { start: 14, end: 16, label: 'FREE' },
-    { start: 16, end: 18, label: 'TRAINING' },
-    { start: 18, end: 22, label: 'EVENING' },
+    { start: 16, end: 18, label: 'STEADY CARDIO' },
+    { start: 18, end: 22, label: 'SOCIAL' },
   ],
 };
 
