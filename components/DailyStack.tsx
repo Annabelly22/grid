@@ -15,63 +15,98 @@ const DAY_SCHEDULES: Record<number, {
   trainingTime: string;
   trainingDetail?: string;
   focus: string;
-  meals: string[];
+  meals: { time: string; label: string; cal?: string }[];
+  fastingWindow?: string; // e.g. "20:4" for 20h fast, 4h eating
   evening: string;
+  weeklyHabits?: string[]; // habit IDs that are weekly but due today
 }> = {
   0: { // Sunday
     training: 'Rest day',
     trainingTime: '',
     focus: 'Church, meal prep, sibling call',
-    meals: ['Fast until 18:00', 'Family meal'],
+    meals: [
+      { time: '18:00', label: 'Break fast', cal: '800-1100' },
+      { time: '20:00', label: 'Family meal', cal: '800-1100' },
+    ],
+    fastingWindow: '20:4',
     evening: 'Weekly check-in, chart prep',
+    weeklyHabits: ['sibling_call', 'weekly_review'],
   },
   1: { // Monday
     training: 'Home strength + 35 min steady cardio',
     trainingTime: '05:30',
     trainingDetail: 'Full body strength circuit + zone 2 cardio',
     focus: 'Podcast script writing',
-    meals: ['10:00 Meal 1 (800-1100 cal)', '14:00 Meal 2 (800-1100 cal)', '17:45 Dinner'],
+    meals: [
+      { time: '10:00', label: 'Meal 1', cal: '800-1100' },
+      { time: '14:00', label: 'Meal 2', cal: '800-1100' },
+      { time: '17:45', label: 'Dinner', cal: '800-1100' },
+    ],
     evening: 'Read, log trades',
+    weeklyHabits: ['podcast_script'],
   },
   2: { // Tuesday
     training: 'Gym intervals',
     trainingTime: '16:30',
     trainingDetail: '1 min HARD + 2 min easy x6 reps (VO2 max builder)',
     focus: 'Career skills / job applications',
-    meals: ['10:00 Meal 1 (800-1100 cal)', '14:00 Meal 2 (800-1100 cal)', '17:45 Dinner'],
+    meals: [
+      { time: '10:00', label: 'Meal 1', cal: '800-1100' },
+      { time: '14:00', label: 'Meal 2', cal: '800-1100' },
+      { time: '17:45', label: 'Dinner', cal: '800-1100' },
+    ],
     evening: 'Read, log trades',
+    weeklyHabits: [],
   },
   3: { // Wednesday
     training: 'Gym lower body + Run Club 5K',
     trainingTime: '06:00 + 18:30',
     trainingDetail: 'Squats, deadlifts, lunges + evening 5K with Run Club Abuja',
     focus: 'Podcast record and edit',
-    meals: ['10:00 Meal 1 (800-1100 cal)', '14:00 Meal 2 (800-1100 cal)', '20:00 Dinner'],
+    meals: [
+      { time: '10:00', label: 'Meal 1', cal: '800-1100' },
+      { time: '14:00', label: 'Meal 2', cal: '800-1100' },
+      { time: '20:00', label: 'Dinner (post-run)', cal: '800-1100' },
+    ],
     evening: 'Run Club Abuja',
+    weeklyHabits: ['run_club', 'podcast_record'],
   },
   4: { // Thursday
     training: 'Steady 35 min + core',
     trainingTime: '05:30',
     trainingDetail: 'Zone 2 cardio + ab circuit',
     focus: 'Abuja land research / real estate',
-    meals: ['10:00 Meal 1 (800-1100 cal)', '14:00 Meal 2 (800-1100 cal)', '17:45 Dinner'],
+    meals: [
+      { time: '10:00', label: 'Meal 1', cal: '800-1100' },
+      { time: '14:00', label: 'Meal 2', cal: '800-1100' },
+      { time: '17:45', label: 'Dinner', cal: '800-1100' },
+    ],
     evening: 'Family call',
+    weeklyHabits: ['abuja_research'],
   },
   5: { // Friday
     training: 'Gym upper body',
     trainingTime: '06:00',
     trainingDetail: 'Push/pull strength - bench, rows, overhead',
     focus: 'Publish podcast, review trades',
-    meals: ['Fast until 18:00', '18:00 Break fast (800-1100 cal)'],
+    meals: [
+      { time: '18:00', label: 'Break fast', cal: '800-1100' },
+    ],
+    fastingWindow: '20:4',
     evening: 'Open mic, sleep by 22:30',
+    weeklyHabits: ['podcast_publish', 'social_event'],
   },
   6: { // Saturday
     training: 'Long steady 45 min',
     trainingTime: '16:45',
     trainingDetail: 'Zone 2 steady state (intervals on Jan 30, Feb 6, Feb 13)',
     focus: 'Prayer, clean house, site visit/event',
-    meals: ['Fast until 18:00', '18:00 Break fast (800-1100 cal)'],
+    meals: [
+      { time: '18:00', label: 'Break fast', cal: '800-1100' },
+    ],
+    fastingWindow: '20:4',
     evening: 'Free',
+    weeklyHabits: ['social_event'],
   },
 };
 
@@ -102,7 +137,7 @@ const EVENING_STACK = [
 ];
 
 export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props) {
-  const [expandedStack, setExpandedStack] = useState<'morning' | 'work' | 'evening' | null>('morning');
+  const [expandedStack, setExpandedStack] = useState<'morning' | 'work' | 'evening' | 'weekly' | null>('morning');
   const schedule = DAY_SCHEDULES[dayOfWeek];
   const dayName = DAY_NAMES[dayOfWeek];
   const isFastingDay = dayOfWeek === 0 || dayOfWeek === 5 || dayOfWeek === 6;
@@ -113,15 +148,28 @@ export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props
     const morning: Habit[] = [];
     const work: Habit[] = [];
     const evening: Habit[] = [];
+    const weekly: Habit[] = [];
+
+    // Get today's weekly habit IDs
+    const todayWeeklyIds = schedule.weeklyHabits || [];
 
     for (const h of habits) {
-      // Categorize by habit name/id patterns
       const name = h.name.toLowerCase();
       const id = h.id;
 
+      // Check if this is a weekly habit due today
+      if (todayWeeklyIds.includes(id) || (h.weeklyTarget && h.weeklyTarget > 0 && h.weeklyTarget < 7)) {
+        // Weekly habits that are due today go in weekly stack
+        if (todayWeeklyIds.includes(id)) {
+          weekly.push(h);
+          continue;
+        }
+      }
+
+      // Categorize daily habits by time of day
       if (name.includes('wake') || name.includes('water') || name.includes('journal') ||
           name.includes('train') || name.includes('gym') || name.includes('cardio') ||
-          name.includes('strength') || name.includes('read') && name.includes('growth') ||
+          name.includes('strength') || (name.includes('read') && name.includes('growth')) ||
           name.includes('morning')) {
         morning.push(h);
       } else if (name.includes('trading') || name.includes('meal 1') || name.includes('meal 2') ||
@@ -133,8 +181,8 @@ export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props
       }
     }
 
-    return { morning, work, evening };
-  }, [habits]);
+    return { morning, work, evening, weekly };
+  }, [habits, schedule.weeklyHabits]);
 
   const completedCount = habits.filter(h => h.completedToday).length;
   const totalCount = habits.length;
@@ -143,7 +191,7 @@ export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props
   const renderStack = (
     title: string,
     stackHabits: Habit[],
-    stackKey: 'morning' | 'work' | 'evening',
+    stackKey: 'morning' | 'work' | 'evening' | 'weekly',
     timeRange: string,
     icon: string
   ) => {
@@ -354,9 +402,35 @@ export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props
           <strong style={{ color: 'var(--ng-amber)' }}>Focus:</strong> {schedule.focus}
         </div>
 
-        {/* Meal schedule */}
-        <div className="font-mono mt-2" style={{ fontSize: 9, color: 'var(--ng-muted)' }}>
-          {isFastingDay ? '🕐 Fasting day' : '🍽️'} {schedule.meals.join(' → ')}
+        {/* Meal schedule - clearer format */}
+        <div style={{
+          marginTop: 12,
+          padding: '10px 12px',
+          background: isFastingDay ? 'rgba(255,184,0,0.08)' : 'rgba(48,209,88,0.06)',
+          border: `1px solid ${isFastingDay ? 'rgba(255,184,0,0.2)' : 'rgba(48,209,88,0.2)'}`,
+          borderRadius: 8,
+        }}>
+          <div className="font-orbitron" style={{
+            fontSize: 8,
+            color: isFastingDay ? 'var(--ng-amber)' : 'var(--ng-green)',
+            letterSpacing: '1px',
+            marginBottom: 6
+          }}>
+            {isFastingDay ? `🕐 ${schedule.fastingWindow} INTERMITTENT FAST` : '🍽️ MEAL SCHEDULE'}
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            {schedule.meals.map((meal, idx) => (
+              <div key={idx} className="font-mono" style={{ fontSize: 10, color: 'var(--ng-text)', display: 'flex', justifyContent: 'space-between' }}>
+                <span><strong style={{ color: 'var(--ng-cyan)' }}>{meal.time}</strong> {meal.label}</span>
+                {meal.cal && <span style={{ color: 'var(--ng-green)', fontWeight: 600 }}>{meal.cal} cal</span>}
+              </div>
+            ))}
+          </div>
+          {isFastingDay && (
+            <div className="font-mono" style={{ fontSize: 9, color: 'var(--ng-muted)', marginTop: 6, fontStyle: 'italic' }}>
+              {schedule.fastingWindow === '20:4' ? 'Fast 20h, eat window 18:00-22:00' : 'Intermittent fasting'}
+            </div>
+          )}
         </div>
       </div>
 
@@ -364,6 +438,11 @@ export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props
       {renderStack('MORNING STACK', stackedHabits.morning, 'morning', '05:00 - 08:00', '🌅')}
       {renderStack('WORK STACK', stackedHabits.work, 'work', '08:00 - 17:00', '💼')}
       {renderStack('EVENING STACK', stackedHabits.evening, 'evening', '17:00 - 21:00', '🌙')}
+
+      {/* Weekly Stack - only show if there are weekly habits due today */}
+      {stackedHabits.weekly.length > 0 && (
+        renderStack('WEEKLY (DUE TODAY)', stackedHabits.weekly, 'weekly', 'Complete this week', '📅')
+      )}
     </div>
   );
 }
