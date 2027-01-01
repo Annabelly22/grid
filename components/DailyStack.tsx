@@ -35,14 +35,14 @@ const DAY_SCHEDULES: Record<number, {
     training: 'Home strength + cardio',
     trainingTime: '05:30',
     trainingDetail: 'Full body strength + zone 2 cardio',
-    focus: 'Podcast script writing',
+    focus: 'Podcast script, job apps',
     meals: [
       { time: '10:00', label: 'Meal 1', cal: '800-1100' },
       { time: '14:00', label: 'Meal 2', cal: '800-1100' },
       { time: '17:45', label: 'Dinner', cal: '800-1100' },
     ],
     evening: 'Log trades',
-    weeklyHabits: ['podcast_script'],
+    weeklyHabits: ['podcast_script', 'job_applications'],
   },
   2: { // Tuesday
     training: 'Gym intervals',
@@ -55,33 +55,33 @@ const DAY_SCHEDULES: Record<number, {
       { time: '17:45', label: 'Dinner', cal: '800-1100' },
     ],
     evening: 'Log trades',
-    weeklyHabits: [],
+    weeklyHabits: ['job_applications'],
   },
   3: { // Wednesday
     training: 'Gym lower + Run Club',
     trainingTime: '05:30 + 18:30',
     trainingDetail: 'Squats, deadlifts + evening 5K Run Club',
-    focus: 'Podcast record and edit',
+    focus: 'Podcast record, job apps',
     meals: [
       { time: '10:00', label: 'Meal 1', cal: '800-1100' },
       { time: '14:00', label: 'Meal 2', cal: '800-1100' },
       { time: '20:00', label: 'Dinner (post-run)', cal: '800-1100' },
     ],
     evening: 'Run Club Abuja',
-    weeklyHabits: ['run_club', 'podcast_record'],
+    weeklyHabits: ['podcast_record', 'job_applications', 'run_club'],
   },
   4: { // Thursday
     training: 'Cardio + core',
     trainingTime: '05:30',
     trainingDetail: 'Zone 2 cardio + ab circuit',
-    focus: 'Abuja land research',
+    focus: 'Abuja research, job apps',
     meals: [
       { time: '10:00', label: 'Meal 1', cal: '800-1100' },
       { time: '14:00', label: 'Meal 2', cal: '800-1100' },
       { time: '17:45', label: 'Dinner', cal: '800-1100' },
     ],
     evening: 'Log trades',
-    weeklyHabits: ['abuja_research'],
+    weeklyHabits: ['abuja_research', 'job_applications'],
   },
   5: { // Friday
     training: 'Gym upper body',
@@ -112,33 +112,32 @@ const DAY_SCHEDULES: Record<number, {
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 // Priority order for habits - lower number = do first
-// Based on 2027 schedule: wake → training → reading → trading → work blocks → evening → sleep
 const HABIT_PRIORITY: Record<string, number> = {
-  // Morning (05:00-08:00)
+  // MORNING (05:00-08:00) - daily routine
   'wake_5am': 1,
   'training': 2,
   'reading': 3,
 
-  // Work (08:00-17:00)
+  // WORK (08:00-17:00) - daily
   'trading_session': 10,
-  'podcast_script': 11,
-  'podcast_record': 12,
-  'job_applications': 13,
-  'abuja_research': 14,
-  'podcast_publish': 15,
 
-  // Evening (17:00-21:00)
+  // EVENING (17:00-21:00) - daily routine
   'log_trades': 20,
-  'weekly_review': 21,
-  'supplements': 22,
-  'sleep_9pm': 23,
+  'supplements': 21,
+  'sleep_9pm': 22,
 
-  // Weekly anchors (specific days)
-  'church': 30,
-  'meal_prep': 31,
-  'run_club': 32,
-  'site_visit': 33,
-  'fasting_complete': 34,
+  // WEEKLY - shown on specific days, ordered by typical time of day
+  'church': 30,           // Sun morning
+  'meal_prep': 31,        // Sun afternoon
+  'job_applications': 32, // Mon-Thu work hours
+  'podcast_script': 33,   // Mon work hours
+  'podcast_record': 34,   // Wed work hours
+  'podcast_publish': 35,  // Fri work hours
+  'abuja_research': 36,   // Thu/Sat work hours
+  'weekly_review': 37,    // Sun evening
+  'run_club': 38,         // Wed evening
+  'site_visit': 39,       // Sat daytime
+  'fasting_complete': 40, // Fri/Sat/Sun - end of day
 };
 
 export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props) {
@@ -160,10 +159,26 @@ export default function DailyStack({ habits, onCompleteHabit, dayOfWeek }: Props
     const todayWeeklyIds = schedule.weeklyHabits || [];
 
     // Known habit IDs for each stack
+    // MORNING: Daily morning routine (05:00-08:00)
     const morningIds = ['wake_5am', 'training', 'reading'];
-    const workIds = ['trading_session', 'podcast_script', 'podcast_record', 'job_applications', 'abuja_research', 'podcast_publish'];
-    const eveningIds = ['log_trades', 'weekly_review', 'supplements', 'sleep_9pm'];
-    const weeklyIds = ['church', 'meal_prep', 'run_club', 'site_visit', 'fasting_complete'];
+    // WORK: Daily work habit (08:00-17:00) - only trading is truly daily
+    const workIds = ['trading_session'];
+    // EVENING: Daily evening routine (17:00-21:00)
+    const eveningIds = ['log_trades', 'supplements', 'sleep_9pm'];
+    // WEEKLY: Habits with specific days (shown when due)
+    const weeklyIds = [
+      'job_applications',   // 4x/week (Mon-Thu)
+      'podcast_script',     // 1x/week (Mon)
+      'podcast_record',     // 1x/week (Wed)
+      'podcast_publish',    // 1x/week (Fri)
+      'abuja_research',     // 2x/week (Thu, Sat)
+      'weekly_review',      // 1x/week (Sun)
+      'run_club',           // 1x/week (Wed)
+      'fasting_complete',   // 3x/week (Fri/Sat/Sun)
+      'church',             // 1x/week (Sun)
+      'meal_prep',          // 1x/week (Sun)
+      'site_visit',         // 1x/week (Sat)
+    ];
     const allKnownIds = new Set([...morningIds, ...workIds, ...eveningIds, ...weeklyIds]);
 
     for (const h of habits) {
